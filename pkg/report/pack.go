@@ -2,7 +2,6 @@ package report
 
 import (
 	"sort"
-	"strconv"
 
 	"github.com/aenix-io/aefin/pkg/fin"
 )
@@ -59,7 +58,7 @@ func MonthlyPack(d *fin.Dataset, o Options) Report {
 
 	cashT, cash := c.cashTable(asOf)
 	_, cashPrev := c.cashAt(fin.MonthLast(prev), c.cur)
-	window := c.runwayWindow()
+	window := c.runwayWindow(month)
 	burnMonths := fin.MonthList(fin.ShiftMonth(month, -(11+window)), month)
 	gross, net := c.burnSeries(burnMonths)
 	avgNet := trailing(net, month, window)
@@ -76,12 +75,12 @@ func MonthlyPack(d *fin.Dataset, o Options) Report {
 		kpiDelta(KPI{ID: "net_burn", Label: "Net burn", Value: net[month], Unit: UnitMoney, Tone: burnTone(net[month])}, net[month]-net[prev]),
 	)
 	rw := KPI{ID: "runway", Label: "Runway at current burn", Unit: UnitMonths,
-		Hint: "Cash ÷ average net burn of the last " + strconv.Itoa(window) + " months"}
+		Hint: "Cash ÷ average net burn of the last " + plural(window, "month", "months")}
 	if v, ok := runwayMonths(cash, avgNet); ok {
 		rw.Value = v
 		rw.Tone = runwayTone(v)
 	} else {
-		rw.Missing = "The company did not burn cash on average over the last " + strconv.Itoa(window) + " months."
+		rw.Missing = "The company did not burn cash on average over the last " + plural(window, "month", "months") + "."
 	}
 	rp := KPI{ID: "runway_plan", Label: "Runway at planned burn", Unit: UnitMonths, Hint: "Cash walked forward with the active budget"}
 	if v, outM, ok := c.runwayAtPlan(cash, month); ok {
@@ -98,6 +97,11 @@ func MonthlyPack(d *fin.Dataset, o Options) Report {
 	b := mt.bridgeOf(month)
 	arr := b.end.Mul(fin.D(12))
 	r.KPIs = append(r.KPIs, kpiDelta(KPI{ID: "arr", Label: "ARR", Value: arr, Unit: UnitMoney, Hint: "MRR × 12: recurring invoice lines and signed contracts"}, (b.end-b.start).Mul(fin.D(12))))
+	if c.cur != "USD" {
+		usd := c.mrrIn(month, month, "USD").total(month)
+		r.KPIs = append(r.KPIs, KPI{ID: "arr_usd", Label: "ARR in USD", Value: usd.Mul(fin.D(12)), Unit: UnitMoney, Currency: "USD", Hint: "Converted at each invoice's issue date"})
+	}
+	c.noteRenewals()
 	r.Tables = append(r.Tables, cashT, arrBridgeTable(b, "ARR bridge "+month))
 
 	// Revenue by stream.
@@ -138,7 +142,7 @@ func MonthlyPack(d *fin.Dataset, o Options) Report {
 	arTotal, arOverdue, arN := arTotals(ar)
 	r.KPIs = append(r.KPIs,
 		KPI{ID: "ar_total", Label: "Receivables", Value: arTotal, Unit: UnitMoney, Drill: "/invoices?direction=issued&status=open"},
-		KPI{ID: "ar_overdue", Label: "Overdue receivables", Value: arOverdue, Unit: UnitMoney, Hint: strconv.Itoa(arN) + " invoices", Tone: warnIf(arOverdue > 0), Drill: "/invoices?direction=issued&status=overdue"},
+		KPI{ID: "ar_overdue", Label: "Overdue receivables", Value: arOverdue, Unit: UnitMoney, Hint: plural(arN, "invoice", "invoices"), Tone: warnIf(arOverdue > 0), Drill: "/invoices?direction=issued&status=overdue"},
 	)
 	r.Tables = append(r.Tables, agingTable(ar))
 
@@ -156,7 +160,7 @@ func MonthlyPack(d *fin.Dataset, o Options) Report {
 			dt.Rows = append(dt.Rows, Row{Key: p, Drill: c.drill("dim.person", p), Cells: map[string]Cell{"person": Text(c.dimName(fin.DimPerson, p)), "debt": Num(debt[p])}})
 		}
 	}
-	dt.Rows = append(dt.Rows, Row{Key: "total", Kind: RowTotal, Cells: map[string]Cell{"person": Text(strconv.Itoa(len(debt)) + " people"), "debt": Num(debtTotal)}})
+	dt.Rows = append(dt.Rows, Row{Key: "total", Kind: RowTotal, Cells: map[string]Cell{"person": Text(plural(len(debt), "person", "people")), "debt": Num(debtTotal)}})
 	r.KPIs = append(r.KPIs, KPI{ID: "team_debt", Label: "Team debt", Value: debtTotal, Unit: UnitMoney, Tone: warnIf(debtTotal > 0), Hint: "Recurring payouts to people due and not paid"})
 	r.Tables = append(r.Tables, dt)
 

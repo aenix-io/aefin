@@ -302,7 +302,7 @@ function Holdings({ account }: { account: string }) {
                       </td>
                       <td className="fin-num ui-tnum">{l.remaining}</td>
                       <td className="fin-num">
-                        <Amount value={d.sum((l.disposals ?? []).map((x) => x.gain_usd))} currency="USD" />
+                        <Amount value={d.sum(l.disposals.map((x) => x.gain_usd))} currency="USD" />
                       </td>
                     </tr>
                   ))}

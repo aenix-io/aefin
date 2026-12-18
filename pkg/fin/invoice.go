@@ -1,6 +1,9 @@
 package fin
 
-import "sort"
+import (
+	"sort"
+	"strings"
+)
 
 // AR aging buckets.
 const (
@@ -100,6 +103,31 @@ func InvoiceCustomer(inv Invoice, cps map[string]Counterparty) string {
 		return cp.Dims[DimCustomer]
 	}
 	return ""
+}
+
+// InvoicePartyName is the name a list shows for the other side of an
+// invoice: the counterparty's name, else the name of the customer the
+// invoice carries (a customer value is named after its CRM company), else
+// the customer id. It is "" only when the invoice names neither.
+func InvoicePartyName(inv Invoice, cps map[string]Counterparty, dims []DimKind) string {
+	if cp, ok := cps[inv.CounterpartyID]; ok && strings.TrimSpace(cp.Name) != "" {
+		return cp.Name
+	}
+	cu := InvoiceCustomer(inv, cps)
+	if cu == "" {
+		return inv.CounterpartyID
+	}
+	for _, k := range dims {
+		if k.ID != DimCustomer {
+			continue
+		}
+		for _, v := range k.Values {
+			if v.ID == cu && strings.TrimSpace(v.Name) != "" {
+				return v.Name
+			}
+		}
+	}
+	return cu
 }
 
 // InvoicesByCustomer groups the invoices of one direction (issued or

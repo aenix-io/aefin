@@ -124,7 +124,7 @@ function InvoiceList({ rows: all, dir }: { rows: InvoiceRow[]; dir: string }) {
         id: r.id,
         values: {
           number: r.number,
-          counterparty: look.counterparty.get(r.counterparty)?.name || r.counterparty || r.customer || "",
+          counterparty: r.customer_name,
           issue: r.issue_date,
           due: r.due_date,
           total: { amount: Number(r.total), currency: r.currency },
@@ -219,12 +219,12 @@ function InvoiceList({ rows: all, dir }: { rows: InvoiceRow[]; dir: string }) {
 }
 
 function InvoicePanel({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => void }) {
-  const { tick, look } = useFin();
+  const { tick } = useFin();
   const load = useLoad(() => api.invoice(id), [id, tick]);
   const inv = load.data?.invoice;
   const title = inv ? `${inv.number}` : "Invoice";
   return (
-    <PeekPanel title={title} label={title} subtitle={inv ? look.counterparty.get(inv.counterparty)?.name ?? inv.counterparty : undefined} onClose={onClose}>
+    <PeekPanel title={title} label={title} subtitle={load.data?.customer_name || undefined} onClose={onClose}>
       {load.data ? (
         <InvoiceBody detail={load.data} reload={() => { void load.reload(); onChanged(); }} />
       ) : load.error ? (

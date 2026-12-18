@@ -164,7 +164,7 @@ func (c *ctx) forecastEvents(end string) []fcEvent {
 		}
 	}
 	if overdue > 0 {
-		c.note(strconv.Itoa(overdue) + " overdue issued invoices are expected in the first period of the forecast.")
+		c.note(plural(overdue, "overdue issued invoice is", "overdue issued invoices are") + " expected in the first period of the forecast.")
 	}
 	for _, k := range c.d.Contracts {
 		if !c.inScope(k.EntityID) {

@@ -330,6 +330,12 @@ type Invoice struct {
 	By      string `yaml:"by,omitempty" json:"by"`
 	At      string `yaml:"at,omitempty" json:"at"`
 	Version string `yaml:"-" json:"version"`
+	// Inputs of a write, never stored. CounterpartyName names the other
+	// side when its id is not known: aefin finds the counterparty by
+	// name or creates it. Recurring marks every line recurring (the
+	// whole invoice is a subscription).
+	CounterpartyName string `yaml:"-" json:"counterparty_name,omitempty"`
+	Recurring        bool   `yaml:"-" json:"recurring,omitempty"`
 }
 
 // InvoiceLine is a line of an invoice. ServiceFrom..ServiceTo spreads the

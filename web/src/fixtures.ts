@@ -84,12 +84,12 @@ export const DIMS: DimKind[] = [
 ];
 
 export const COUNTERPARTIES: Counterparty[] = [
-  { id: "example-gmbh", name: "Example GmbH", category: "subscriptions", country: "DE", stats: { count: 12, total_usd: "120000", last: "2026-11-28" } },
-  { id: "contoso", name: "Contoso Ltd", category: "services", country: "GB", stats: { count: 6, total_usd: "36000", last: "2026-11-15" } },
-  { id: "cloudco", name: "CloudCo Hosting", category: "customer-hosting", stats: { count: 12, total_usd: "-24000", last: "2026-11-03" } },
-  { id: "softsub", name: "SoftSub Inc", category: "saas", stats: { count: 24, total_usd: "-4800", last: "2026-11-20" } },
-  { id: "paymaster", name: "Paymaster OÜ", category: "contractors", stats: { count: 3, total_usd: "-30000", last: "2026-11-25" } },
-  { id: "nw-inc", name: "Northwind Labs Inc", related: true, stats: { count: 2, total_usd: "0", last: "2026-11-10" } },
+  { id: "example-gmbh", name: "Example GmbH", aliases: [], category: "subscriptions", country: "DE", stats: { count: 12, total_usd: "120000", last: "2026-11-28" } },
+  { id: "contoso", name: "Contoso Ltd", aliases: [], category: "services", country: "GB", stats: { count: 6, total_usd: "36000", last: "2026-11-15" } },
+  { id: "cloudco", name: "CloudCo Hosting", aliases: [], category: "customer-hosting", stats: { count: 12, total_usd: "-24000", last: "2026-11-03" } },
+  { id: "softsub", name: "SoftSub Inc", aliases: [], category: "saas", stats: { count: 24, total_usd: "-4800", last: "2026-11-20" } },
+  { id: "paymaster", name: "Paymaster OÜ", aliases: [], category: "contractors", stats: { count: 3, total_usd: "-30000", last: "2026-11-25" } },
+  { id: "nw-inc", name: "Northwind Labs Inc", aliases: [], related: true, stats: { count: 2, total_usd: "0", last: "2026-11-10" } },
 ];
 
 export const TEMPLATES: Template[] = [{ id: "team-split", name: "Platform team split", parts: [{ share: "0.5", category: "payroll", dims: { person: "alex" } }, { share: "0.5", category: "payroll", dims: { person: "kim" } }], version: "1" }];
@@ -198,15 +198,15 @@ export const REVIEW: ReviewQueue = {
 };
 
 export const INVOICES: InvoiceRow[] = [
-  { id: "inv-1", entity: "nw-sro", direction: "issued", number: "2026-0041", counterparty: "example-gmbh", issue_date: "2026-10-01", due_date: "2026-10-15", currency: "EUR", total: "12000", vat_total: "0", lines: [{ description: "Support, October", amount: "12000", service_from: "2026-10-01", service_to: "2026-10-31", recurring: true }], status: "open", version: "1", state: { status: "overdue", paid: "0", outstanding: "12000", days_overdue: 64 } },
-  { id: "inv-2", entity: "nw-sro", direction: "issued", number: "2026-0042", counterparty: "contoso", issue_date: "2026-11-01", due_date: "2026-11-15", currency: "EUR", total: "6000", lines: [{ description: "Consulting", amount: "6000" }], status: "open", version: "1", state: { status: "paid", paid: "6000", outstanding: "0", days_overdue: 0, paid_date: "2026-11-20" } },
-  { id: "inv-3", entity: "nw-inc", direction: "issued", number: "INC-7", counterparty: "contoso", issue_date: "2026-12-01", due_date: "2026-12-31", currency: "USD", total: "9000", lines: [{ description: "Subscription, December", amount: "9000", recurring: true }], status: "open", version: "1", state: { status: "open", paid: "0", outstanding: "9000", days_overdue: 0 } },
+  { id: "inv-1", entity: "nw-sro", direction: "issued", number: "2026-0041", counterparty: "example-gmbh", customer_name: "Example GmbH", issue_date: "2026-10-01", due_date: "2026-10-15", currency: "EUR", total: "12000", vat_total: "0", lines: [{ description: "Support, October", amount: "12000", service_from: "2026-10-01", service_to: "2026-10-31", recurring: true }], status: "open", version: "1", state: { status: "overdue", paid: "0", outstanding: "12000", days_overdue: 64 } },
+  { id: "inv-2", entity: "nw-sro", direction: "issued", number: "2026-0042", counterparty: "contoso", customer_name: "Contoso Ltd", issue_date: "2026-11-01", due_date: "2026-11-15", currency: "EUR", total: "6000", lines: [{ description: "Consulting", amount: "6000" }], status: "open", version: "1", state: { status: "paid", paid: "6000", outstanding: "0", days_overdue: 0, paid_date: "2026-11-20" } },
+  { id: "inv-3", entity: "nw-inc", direction: "issued", number: "INC-7", counterparty: "contoso", customer_name: "Contoso Ltd", issue_date: "2026-12-01", due_date: "2026-12-31", currency: "USD", total: "9000", lines: [{ description: "Subscription, December", amount: "9000", recurring: true }], status: "open", version: "1", state: { status: "open", paid: "0", outstanding: "9000", days_overdue: 0 } },
 ];
 
 export function invoiceDetail(id: string): InvoiceDetail {
   const r = INVOICES.find((x) => x.id === id) ?? INVOICES[0];
-  const { state, ...invoice } = r;
-  return { invoice, state, allocations: [], txns: [], document: null };
+  const { state, customer_name, ...invoice } = r;
+  return { invoice, state, customer_name, allocations: [], txns: [], document: null };
 }
 
 export const CHAIN: Chain = {

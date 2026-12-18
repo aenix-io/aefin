@@ -9,6 +9,7 @@ Everything is under `/api/`, JSON in and out, served to a signed-in visitor (the
 - **Versions.** Records that people edit carry `version` (the hash of the stored record). A write sends the `version` it was based on; when the record changed meanwhile the answer is 409 `{code: "conflict", detail, current: <record>}`.
 - **Undo.** Every write answers `{..., undo: "<token>"}`. `POST /api/undo {token}` reverts that write as one new commit (it is refused with 409 when the records changed since, or 423 when their month closed since).
 - **Closed months.** A write to a transaction of a closed month answers 423 `{code: "monthClosed"}`; post an adjustment instead.
+- **Lists** are always arrays and maps always objects: an empty list answers `[]`, never `null`. A field that holds one record (`document`, `suggestion`, `pair`) is `null` when there is none.
 - **CSV.** Report tables export at `GET /api/reports/{id}.csv?table=<table id>&...` (UTF-8 with BOM, formula cells escaped); `&dialect=cz` gives semicolons and decimal commas. Exporting needs `editor`.
 
 ## Session and reference data
@@ -66,7 +67,7 @@ Everything is under `/api/`, JSON in and out, served to a signed-in visitor (the
 | `GET /api/pairs?entity=&month=` | `{pairs: Pair[], proposals: PairProposal[], unpaired_intercompany: Txn[]}` |
 | `POST /api/pairs` | `{out, in, kind, meaning?}` → `{pair, undo}`; sets both legs' splits to the internal category |
 | `DELETE /api/pairs/{id}` | → `{undo}` |
-| `GET /api/chains`, `GET /api/chains/{id}` | `Chain[]` / `{chain, txns, summary: {source_usd, delivered_usd, kept_usd}}` |
+| `GET /api/chains`, `GET /api/chains/{id}` | `[{chain, txns, summary}]` / `{chain, txns, summary: {source_usd, delivered_usd, kept_usd}}` |
 | `POST /api/chains`, `PUT /api/chains/{id}`, `DELETE /api/chains/{id}` | `Chain` → `{chain, undo}` |
 
 ## Statements, documents, invoices
@@ -80,9 +81,9 @@ Everything is under `/api/`, JSON in and out, served to a signed-in visitor (the
 | `DELETE /api/imports/{id}` | removes the import's lines when none is confirmed or in a closed month → `{removed, undo}` |
 | `POST /api/documents` | multipart `file`, `kind`, `entity?`, `link_txn?`, `link_invoice?` → `{document, undo}` |
 | `GET /api/documents/{id}/file` | the bytes |
-| `GET /api/invoices?entity=&direction=&status=&customer=&q=` | `[{...Invoice, state: {status, paid, outstanding, days_overdue, paid_date}}]` |
-| `GET /api/invoices/{id}` | `{invoice, state, allocations, txns, document}` |
-| `POST /api/invoices` | `Invoice` (manual or parsed from a PDF by Claude) → `{invoice, undo}` |
+| `GET /api/invoices?entity=&direction=&status=&customer=&q=` | `[{...Invoice, state: {status, paid, outstanding, days_overdue, paid_date}, customer_name}]`; `customer_name` is the counterparty's name, else the name of the invoice's customer |
+| `GET /api/invoices/{id}` | `{invoice, state, customer_name, allocations, txns, document}` |
+| `POST /api/invoices` | `Invoice` (manual or parsed from a PDF by Claude) → `{invoice, undo}`; an issued invoice names its customer by `counterparty`, `customer` or `counterparty_name` (found by name or created); `recurring: true` on the invoice marks every line recurring |
 | `POST /api/invoices/upload` | multipart `file` (ISDOC, ISDOCX or a PDF with an embedded ISDOC), `direction?` → `{invoice, undo}`; a PDF without ISDOC answers 422 `{code: "needsClaude"}`: Claude reads it and posts `POST /api/invoices` |
 | `PUT /api/invoices/{id}`, `DELETE /api/invoices/{id}` | → `{invoice, undo}` |
 | `GET /api/invoices/{id}/matches`, `GET /api/txns/{id}` `proposals.matches` | `MatchProposal[]` |
@@ -125,6 +126,8 @@ Everything is under `/api/`, JSON in and out, served to a signed-in visitor (the
 ## Reports
 
 `GET /api/reports/{id}?entity=&from=&to=&basis=cash|accrual&version=` → `Report`. Ids: `home`, `monthly`, `planfact`, `pnl`, `cashflow`, `forecast13w`, `forecast12m`, `runway`, `people`, `customers`, `investor`, `accountant`, `intercompany`. `GET /api/reports/investor-update?month=` → `{markdown}`.
+
+MRR and ARR (`investor`, and ARR in `monthly`) come from recurring invoice lines spread over their service months, converted at the issue date, and from signed contracts for months no invoice covers. In the month of today a customer whose recurring service ended the month before still counts, because its renewal is due and not invoiced yet; a note names those customers. For an entity whose currency is not USD the reports add the same figures in USD (`mrr_usd`, `arr_usd`, with `currency: "USD"` on the KPI).
 
 ## Shapes not in model.go
 

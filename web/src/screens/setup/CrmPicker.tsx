@@ -23,7 +23,7 @@ export function CrmPicker({ value, name, onChange, disabled, label = "CRM compan
     const ctl = new AbortController();
     const t = window.setTimeout(() => {
       setError("");
-      searchCompanies(crmBase(access.links ?? []), q.trim(), ctl.signal)
+      searchCompanies(crmBase(access.links), q.trim(), ctl.signal)
         .then(setFound)
         .catch((e: Error) => e.name !== "AbortError" && setError(e.message));
     }, 200);

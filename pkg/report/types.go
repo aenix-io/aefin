@@ -29,13 +29,16 @@ const (
 
 // KPI is a headline number. Tone colours it: good, bad, warn or "".
 type KPI struct {
-	ID    string   `json:"id"`
-	Label string   `json:"label"`
-	Value fin.Dec  `json:"value"`
-	Unit  string   `json:"unit"`
-	Hint  string   `json:"hint"`
-	Tone  string   `json:"tone"`
-	Delta *fin.Dec `json:"delta,omitempty"` // change from the previous period, same unit
+	ID    string  `json:"id"`
+	Label string  `json:"label"`
+	Value fin.Dec `json:"value"`
+	Unit  string  `json:"unit"`
+	// Currency overrides the report's currency for a money KPI (the USD
+	// figure next to an entity's own).
+	Currency string   `json:"currency,omitempty"`
+	Hint     string   `json:"hint"`
+	Tone     string   `json:"tone"`
+	Delta    *fin.Dec `json:"delta,omitempty"` // change from the previous period, same unit
 	// Drill is the transactions query behind the number, if any.
 	Drill string `json:"drill,omitempty"`
 	// Missing says the value could not be computed and why.

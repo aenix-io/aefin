@@ -225,7 +225,7 @@ function Root() {
 function Shell() {
   const fin = useFin();
   const { access, route, navigate, entity, look, meta } = fin;
-  const siblings = useSiblings(access.links ?? []);
+  const siblings = useSiblings(access.links);
   const [theme, setTheme] = useState<ThemeChoice>(() => {
     try {
       return readAppearance(window.localStorage).mode;

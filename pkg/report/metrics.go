@@ -2,6 +2,7 @@ package report
 
 import (
 	"sort"
+	"strings"
 
 	"github.com/aenix-io/aefin/pkg/fin"
 )
@@ -61,21 +62,36 @@ type mrrTable map[string]map[string]Dec
 // one; CRM deals in progress carry theirs).
 func signed(k fin.Contract) bool { return k.Probability == 0 || k.Probability >= fin.One }
 
-// mrr computes the MRR of each customer for the months from..to, in the
-// report currency: recurring invoice lines (not drafts) normalised by the
-// length of their service period (an annual line of 12000 is 1000 a month
-// for its 12 months), converted at the invoice's issue date so that
-// exchange rates do not move MRR; and signed contracts' monthly value for
-// the months they run, converted at their start, for customer-months no
+// mrr computes the MRR of each customer for the months from..to in the
+// report currency (mrrIn).
+func (c *ctx) mrr(from, to string) mrrTable { return c.mrrIn(from, to, c.cur) }
+
+// mrrIn computes the MRR of each customer for the months from..to, in
+// quote: recurring invoice lines (not drafts) normalised by the length of
+// their service period (an annual line of 12000 is 1000 a month for its
+// 12 months), converted at the invoice's issue date so that exchange
+// rates do not move MRR; and signed contracts' monthly value for the
+// months they run, converted at their start, for customer-months no
 // recurring invoice line covers.
-func (c *ctx) mrr(from, to string) mrrTable {
+//
+// Renewals are billed after the month starts, so a customer whose
+// recurring service ended with the month before Today's month still
+// counts in Today's month at that month's MRR: the renewal is due, not
+// lost. Once Today's month is over without a new recurring line, the
+// customer churns.
+func (c *ctx) mrrIn(from, to, quote string) mrrTable {
 	months := fin.MonthList(from, to)
 	inMonths := map[string]bool{}
 	for _, m := range months {
 		inMonths[m] = true
 	}
 	out := mrrTable{}
+	all := map[string]map[string]Dec{} // every month the lines cover, in range or not
 	add := func(m, cu string, v Dec) {
+		if all[m] == nil {
+			all[m] = map[string]Dec{}
+		}
+		all[m][cu] += v
 		if !inMonths[m] {
 			return
 		}
@@ -86,11 +102,14 @@ func (c *ctx) mrr(from, to string) mrrTable {
 	}
 	covered := map[string]bool{}
 	for _, inv := range c.d.Invoices {
-		if inv.Direction != fin.InvoiceIssued || inv.Status == fin.StatusDraft || !c.inScope(inv.EntityID) {
+		if inv.Direction != fin.InvoiceIssued || inv.Status == fin.StatusDraft || inv.Status == fin.StatusWrittenOff || !c.inScope(inv.EntityID) {
 			continue
 		}
 		cu := fin.InvoiceCustomer(inv, c.cps)
-		rate := c.rate(inv.Currency, c.cur, inv.IssueDate)
+		if cu == "" {
+			cu = "cp:" + inv.CounterpartyID
+		}
+		rate := c.rate(inv.Currency, quote, inv.IssueDate)
 		for _, l := range inv.Lines {
 			if !l.Recurring {
 				continue
@@ -108,11 +127,31 @@ func (c *ctx) mrr(from, to string) mrrTable {
 			}
 		}
 	}
+	if c.o.Today != "" {
+		now := fin.Month(c.o.Today)
+		prev := fin.ShiftMonth(now, -1)
+		if inMonths[now] {
+			for cu, v := range all[prev] {
+				if covered[now+"/"+cu] {
+					continue
+				}
+				if out[now] == nil {
+					out[now] = map[string]Dec{}
+				}
+				out[now][cu] += v
+				covered[now+"/"+cu] = true
+				if c.renewals == nil {
+					c.renewals = map[string]bool{}
+				}
+				c.renewals[cu] = true
+			}
+		}
+	}
 	for _, k := range c.d.Contracts {
 		if !signed(k) || !c.inScope(k.EntityID) || k.MonthlyValue == 0 {
 			continue
 		}
-		v := k.MonthlyValue.Mul(c.rate(k.Currency, c.cur, k.Start))
+		v := k.MonthlyValue.Mul(c.rate(k.Currency, quote, k.Start))
 		for _, m := range months {
 			if m < fin.Month(k.Start) || k.End != "" && m > fin.Month(k.End) || covered[m+"/"+k.CustomerID] {
 				continue
@@ -361,4 +400,17 @@ func (c *ctx) headcount(pcs []fin.PersonCost, month string) int {
 		}
 	}
 	return len(seen)
+}
+
+// noteRenewals says which customers count in MRR before their renewal is
+// invoiced.
+func (c *ctx) noteRenewals() {
+	if len(c.renewals) == 0 {
+		return
+	}
+	names := make([]string, 0, len(c.renewals))
+	for _, cu := range sortedKeys(c.renewals) {
+		names = append(names, c.customerName(cu))
+	}
+	c.note("MRR of " + fin.Month(c.o.Today) + " counts " + plural(len(names), "customer", "customers") + " whose renewal is not invoiced yet: " + strings.Join(names, ", ") + ".")
 }

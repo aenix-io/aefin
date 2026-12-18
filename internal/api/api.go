@@ -56,11 +56,7 @@ func (h *Handler) Register(mux *http.ServeMux) {
 			if out == nil {
 				return // the handler wrote the answer itself
 			}
-			status := http.StatusOK
-			if req.Method == http.MethodPost && strings.HasSuffix(r.pattern, "s") {
-				status = http.StatusOK
-			}
-			problem.JSON(w, status, out)
+			problem.JSON(w, http.StatusOK, nonNil(out))
 		})
 	}
 }
@@ -76,7 +72,7 @@ func writeErr(w http.ResponseWriter, err error) {
 			body["problems"] = e.Problems
 		}
 		if e.Current != nil {
-			body["current"] = e.Current
+			body["current"] = nonNil(e.Current)
 		}
 		for k, v := range e.Extra {
 			body[k] = v

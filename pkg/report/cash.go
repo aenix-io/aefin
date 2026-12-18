@@ -193,12 +193,37 @@ func runwayMonths(cash, netBurn Dec) (Dec, bool) {
 	return cash.Div(netBurn), true
 }
 
-// runwayWindow is the trailing window of the runway (Settings, default 3).
-func (c *ctx) runwayWindow() int {
-	if n := c.d.Settings.RunwayMonths; n > 0 {
-		return n
+// runwayWindow is the trailing window of the runway ending with month
+// last (Settings, default 3), shortened to the months aefin holds: in the
+// first month of history the average is that month alone, not a third of
+// it.
+func (c *ctx) runwayWindow(last string) int {
+	n := 3
+	if c.d.Settings.RunwayMonths > 0 {
+		n = c.d.Settings.RunwayMonths
 	}
-	return 3
+	if start := c.historyStart(); start != "" && start <= last {
+		if k := len(fin.MonthList(start, last)); k < n {
+			n = k
+		}
+	}
+	return n
+}
+
+// historyStart is the first month any entity in scope holds: its own
+// history start, else the settings'.
+func (c *ctx) historyStart() string {
+	out := ""
+	for _, id := range c.entityIDs() {
+		m := c.ents[id].HistoryFrom
+		if m == "" {
+			m = c.d.Settings.HistoryFrom
+		}
+		if m != "" && (out == "" || m < out) {
+			out = m
+		}
+	}
+	return out
 }
 
 // plannedNet is the net burn the active budgets plan for each month (the

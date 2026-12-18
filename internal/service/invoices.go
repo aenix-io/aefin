@@ -26,6 +26,9 @@ type InvoiceState struct {
 type InvoiceRow struct {
 	fin.Invoice
 	State InvoiceState `json:"state"`
+	// CustomerName is who the invoice is with, for lists: the
+	// counterparty's name or the customer's (fin.InvoicePartyName).
+	CustomerName string `json:"customer_name"`
 }
 
 func stateOf(inv fin.Invoice, allocs []fin.Allocation, today string) InvoiceState {
@@ -43,31 +46,37 @@ func (s *Service) Invoices(v Visitor, f InvoiceFilter) []InvoiceRow {
 	d := s.store.Data()
 	today := s.today()
 	q := fin.Fold(f.Q)
+	cps := make(map[string]fin.Counterparty, len(d.Counterparties))
+	for _, c := range d.Counterparties {
+		cps[c.ID] = c
+	}
 	out := []InvoiceRow{}
 	for _, inv := range d.Invoices {
-		if f.Entity != "" && inv.EntityID != f.Entity || f.Direction != "" && inv.Direction != f.Direction || f.Customer != "" && inv.CustomerID != f.Customer {
+		if f.Entity != "" && inv.EntityID != f.Entity || f.Direction != "" && inv.Direction != f.Direction || f.Customer != "" && fin.InvoiceCustomer(inv, cps) != f.Customer {
 			continue
 		}
 		st := stateOf(inv, d.Allocations, today)
 		if f.Status != "" && st.Status != f.Status && !(f.Status == "unpaid" && st.Outstanding > 0) {
 			continue
 		}
-		if q != "" && !strings.Contains(fin.Fold(inv.Number+" "+inv.VS+" "+inv.Note), q) {
+		name := fin.InvoicePartyName(inv, cps, d.Dims)
+		if q != "" && !strings.Contains(fin.Fold(inv.Number+" "+inv.VS+" "+inv.Note+" "+name), q) {
 			continue
 		}
-		out = append(out, InvoiceRow{inv, st})
+		out = append(out, InvoiceRow{Invoice: inv, State: st, CustomerName: name})
 	}
 	return out
 }
 
 // InvoiceDetail is an invoice with its payments.
 type InvoiceDetail struct {
-	Invoice     fin.Invoice         `json:"invoice"`
-	State       InvoiceState        `json:"state"`
-	Allocations []fin.Allocation    `json:"allocations"`
-	Txns        []fin.Txn           `json:"txns"`
-	Document    *fin.Document       `json:"document"`
-	Matches     []fin.MatchProposal `json:"matches"`
+	Invoice      fin.Invoice         `json:"invoice"`
+	State        InvoiceState        `json:"state"`
+	CustomerName string              `json:"customer_name"`
+	Allocations  []fin.Allocation    `json:"allocations"`
+	Txns         []fin.Txn           `json:"txns"`
+	Document     *fin.Document       `json:"document"`
+	Matches      []fin.MatchProposal `json:"matches"`
 }
 
 // Invoice answers one invoice.
@@ -78,7 +87,11 @@ func (s *Service) Invoice(v Visitor, id string) (InvoiceDetail, error) {
 	if !ok {
 		return InvoiceDetail{}, notFound("invoice", id)
 	}
-	out := InvoiceDetail{Invoice: inv, State: stateOf(inv, d.Allocations, s.today())}
+	cps := make(map[string]fin.Counterparty, len(d.Counterparties))
+	for _, c := range d.Counterparties {
+		cps[c.ID] = c
+	}
+	out := InvoiceDetail{Invoice: inv, State: stateOf(inv, d.Allocations, s.today()), CustomerName: fin.InvoicePartyName(inv, cps, d.Dims)}
 	for _, a := range d.Allocations {
 		if a.InvoiceID == id {
 			out.Allocations = append(out.Allocations, a)
@@ -146,7 +159,7 @@ func validInvoice(d *fin.Dataset, inv *fin.Invoice) error {
 		inv.VATTotal = vat
 	}
 	if len(inv.Lines) > 0 && (lines+vat-inv.Total).Abs() > fin.MustDec("0.05") {
-		return invalid("The lines add up to %s with VAT, the invoice says %s.", (lines + vat).Fixed(2), inv.Total.Fixed(2))
+		return invalid("The lines add up to %s %s with VAT, the invoice says %s %s.", (lines + vat).Fixed(2), inv.Currency, inv.Total.Fixed(2), inv.Currency)
 	}
 	if inv.Status == "" {
 		inv.Status = fin.StatusOpen
@@ -155,6 +168,9 @@ func validInvoice(d *fin.Dataset, inv *fin.Invoice) error {
 		if _, ok := x.Counterparty(inv.CounterpartyID); !ok {
 			return notFound("counterparty", inv.CounterpartyID)
 		}
+	}
+	if inv.Direction == fin.InvoiceIssued && inv.CounterpartyID == "" && inv.CustomerID == "" {
+		return invalid("Name the customer of invoice %s: pick the counterparty or the customer, or type the counterparty's name.", inv.Number)
 	}
 	for _, other := range d.Invoices {
 		if other.ID != inv.ID && other.EntityID == inv.EntityID && other.Direction == inv.Direction && other.Number == inv.Number && other.CounterpartyID == inv.CounterpartyID {
@@ -193,6 +209,21 @@ func (s *Service) PutInvoice(v Visitor, inv fin.Invoice, create bool) (fin.Invoi
 				ws = append(ws, store.Write{Path: store.InvoicePath(old)})
 			}
 		}
+		if inv.Recurring {
+			for i := range inv.Lines {
+				inv.Lines[i].Recurring = true
+			}
+			inv.Recurring = false
+		}
+		if inv.CounterpartyID == "" && strings.TrimSpace(inv.CounterpartyName) != "" {
+			id, created := newCounterpartyMatcher(d).match(fin.Txn{Counterparty: strings.TrimSpace(inv.CounterpartyName)})
+			if created != nil {
+				ws = append(ws, store.Write{Path: store.CounterpartyPath(created.ID), Value: *created})
+				d.Counterparties = append(append([]fin.Counterparty{}, d.Counterparties...), *created)
+			}
+			inv.CounterpartyID = id
+		}
+		inv.CounterpartyName = ""
 		if err := validInvoice(d, &inv); err != nil {
 			return nil, err
 		}
@@ -345,7 +376,7 @@ func (s *Service) Allocate(v Visitor, r AllocateRequest) (fin.Allocation, string
 			return nil, invalid("The invoice is already paid.")
 		}
 		if amount > st.Outstanding {
-			return nil, invalid("%s is more than the %s still open on the invoice.", amount.Fixed(2), st.Outstanding.Fixed(2))
+			return nil, invalid("%s %s is more than the %s %s still open on the invoice.", amount.Fixed(2), inv.Currency, st.Outstanding.Fixed(2), inv.Currency)
 		}
 		ent, _ := x.Entity(t.EntityID)
 		a := fin.Allocate(t, inv, amount, ent, fin.NewRateBook(d.Rates))

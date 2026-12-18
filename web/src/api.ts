@@ -229,18 +229,6 @@ function txnQuery(q: TxnQuery): string {
   return qs(flat);
 }
 
-/** normalizeReport: empty lists come from the server as null. */
-export function normalizeReport(r: Report): Report {
-  return {
-    ...r,
-    params: r.params ?? {},
-    kpis: r.kpis ?? [],
-    notes: r.notes ?? [],
-    series: (r.series ?? []).map((s) => ({ ...s, points: s.points ?? [] })),
-    tables: (r.tables ?? []).map((t) => ({ ...t, columns: t.columns ?? [], rows: (t.rows ?? []).map((row) => ({ ...row, cells: row.cells ?? {} })) })),
-  };
-}
-
 export const api = {
   // session and reference data
   access: () => get<AccessInfo>("/api/access"),
@@ -286,8 +274,7 @@ export const api = {
   pairs: (entity?: string, month?: string) => get<PairsView>(`/api/pairs${qs({ entity, month })}`),
   pair: (b: { out: string; in: string; kind: string; meaning?: string }) => post<WithUndo<{ pair: Pair }>>("/api/pairs", b),
   unpair: (id: string) => del<{ undo: string }>(`/api/pairs/${enc(id)}`),
-  // docs/api.md says Chain[]; the server sends {chain, txns, summary}[]: both are read
-  chains: () => get<(Chain | ChainDetail)[]>("/api/chains").then((xs) => (xs ?? []).map((x) => ("chain" in x && x.chain ? x.chain : (x as Chain)))),
+  chains: () => get<ChainDetail[]>("/api/chains").then((xs) => xs.map((x) => x.chain)),
   chain: (id: string) => get<ChainDetail>(`/api/chains/${enc(id)}`),
   saveChain: (c: Chain, isNew: boolean) => (isNew ? post<WithUndo<{ chain: Chain }>>("/api/chains", c) : put<WithUndo<{ chain: Chain }>>(`/api/chains/${enc(c.id)}`, c)),
   deleteChain: (id: string) => del<WithUndo<{ chain: Chain }>>(`/api/chains/${enc(id)}`),
@@ -323,7 +310,7 @@ export const api = {
   recurring: () => get<Recurring[]>("/api/recurring"),
   saveRecurring: (r: Recurring, isNew: boolean) => (isNew ? post<WithUndo<{ recurring: Recurring }>>("/api/recurring", r) : put<WithUndo<{ recurring: Recurring }>>(`/api/recurring/${enc(r.id)}`, r)),
   deleteRecurring: (id: string) => del<{ undo: string }>(`/api/recurring/${enc(id)}`),
-  detectRecurring: () => post<Recurring[] | { items: Recurring[] }>("/api/recurring/detect"),
+  detectRecurring: () => post<Recurring[]>("/api/recurring/detect"),
 
   // close
   closes: (entity: string) => get<CloseRow[]>(`/api/closes${qs({ entity })}`),
@@ -340,7 +327,7 @@ export const api = {
   addValuation: (b: { account: string; token: string; date: string; price_usd: string }) => post<WithUndo<{ valuation: Valuation }>>("/api/valuations", b),
 
   // reports
-  report: (id: string, q: { entity?: string; from?: string; to?: string; basis?: string; version?: string }) => get<Report>(`/api/reports/${enc(id)}${qs(q)}`).then(normalizeReport),
+  report: (id: string, q: { entity?: string; from?: string; to?: string; basis?: string; version?: string }) => get<Report>(`/api/reports/${enc(id)}${qs(q)}`),
   reportCSV: (id: string, q: Record<string, string | undefined>) => `/api/reports/${enc(id)}.csv${qs(q)}`,
   investorUpdate: (month: string) => get<{ markdown: string }>(`/api/reports/investor-update${qs({ month })}`),
 

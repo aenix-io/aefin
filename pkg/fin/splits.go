@@ -23,7 +23,7 @@ func ValidateSplits(t Txn, cats []Category) error {
 		n := i + 1
 		sum += s.Amount
 		if s.Amount != 0 && s.Amount.Sign() != t.Amount.Sign() {
-			errs = append(errs, fmt.Errorf("split %d is %s but the transaction is %s; a part must have the same sign as the whole", n, s.Amount, t.Amount))
+			errs = append(errs, fmt.Errorf("split %d is %s %s but the transaction is %s %s; a part must have the same sign as the whole", n, s.Amount, t.Currency, t.Amount, t.Currency))
 		}
 		if s.Share < 0 || s.Share > One {
 			errs = append(errs, fmt.Errorf("split %d has share %s; a share must be between 0 and 1", n, s.Share))
@@ -43,7 +43,7 @@ func ValidateSplits(t Txn, cats []Category) error {
 		}
 	}
 	if sum != t.Amount {
-		errs = append(errs, fmt.Errorf("the splits sum to %s but the transaction is %s; the difference is %s", sum, t.Amount, t.Amount-sum))
+		errs = append(errs, fmt.Errorf("the splits sum to %s %s but the transaction is %s %s; the difference is %s %s", sum, t.Currency, t.Amount, t.Currency, t.Amount-sum, t.Currency))
 	}
 	return errors.Join(errs...)
 }

@@ -2,7 +2,6 @@ package report
 
 import (
 	"sort"
-	"strconv"
 
 	"github.com/aenix-io/aefin/pkg/fin"
 )
@@ -23,10 +22,10 @@ func Home(d *fin.Dataset, o Options) Report {
 
 	cashT, cash := c.cashTable(today)
 	r.Tables = append(r.Tables, cashT)
-	w := c.runwayWindow()
+	w := c.runwayWindow(lastMonth)
 	gross, net := c.burnSeries(fin.MonthList(fin.ShiftMonth(month, -w), month))
 	avg := trailing(net, lastMonth, w)
-	rw := KPI{ID: "runway", Label: "Runway", Unit: UnitMonths, Hint: "At the average net burn of the last " + strconv.Itoa(w) + " complete months"}
+	rw := KPI{ID: "runway", Label: "Runway", Unit: UnitMonths, Hint: "At the average net burn of the last " + plural(w, "complete month", "complete months")}
 	if v, ok := runwayMonths(cash, avg); ok {
 		rw.Value, rw.Tone = v, runwayTone(v)
 	} else {
@@ -36,10 +35,10 @@ func Home(d *fin.Dataset, o Options) Report {
 	_, overdue, overdueN := arTotals(ar)
 	r.KPIs = []KPI{
 		{ID: "cash", Label: "Cash", Value: cash, Unit: UnitMoney, Drill: "/accounts"},
-		{ID: "burn_month", Label: "Net burn this month so far", Value: net[month], Unit: UnitMoney, Hint: "Gross " + gross[month].Fixed(2)},
-		{ID: "burn_trailing", Label: "Average net burn", Value: avg, Unit: UnitMoney, Hint: strconv.Itoa(w) + " months to " + lastMonth},
+		{ID: "burn_month", Label: "Net burn this month so far", Value: net[month], Unit: UnitMoney, Hint: "Gross " + moneyText(gross[month], c.cur)},
+		{ID: "burn_trailing", Label: "Average net burn", Value: avg, Unit: UnitMoney, Hint: plural(w, "month", "months") + " to " + lastMonth},
 		rw,
-		{ID: "ar_overdue", Label: "Overdue receivables", Value: overdue, Unit: UnitMoney, Hint: strconv.Itoa(overdueN) + " invoices", Tone: warnIf(overdueN > 0), Drill: "/invoices?direction=issued&status=overdue"},
+		{ID: "ar_overdue", Label: "Overdue receivables", Value: overdue, Unit: UnitMoney, Hint: plural(overdueN, "invoice", "invoices"), Tone: warnIf(overdueN > 0), Drill: "/invoices?direction=issued&status=overdue"},
 	}
 
 	// Plan and fact: the five largest deviations.
@@ -103,7 +102,7 @@ func Home(d *fin.Dataset, o Options) Report {
 			cells["open_lines"] = Num(fin.D(int64(n)))
 			ready := "yes"
 			if n > 0 {
-				ready = "no: " + strconv.Itoa(n) + " lines to confirm"
+				ready = "no: " + plural(n, "line", "lines") + " to confirm"
 			} else if miss := c.missingStatements(id, next); len(miss) > 0 {
 				ready = "no: statements missing"
 			}
@@ -137,7 +136,9 @@ func Home(d *fin.Dataset, o Options) Report {
 			continue
 		}
 		has := "yes"
-		if lastTo[a.ID] < fin.MonthLast(lastMonth) {
+		// A closed month has the balance the owner confirmed at the close
+		// (a Wise CSV carries none), so it needs no other statement.
+		if lastTo[a.ID] < fin.MonthLast(lastMonth) && c.closed(a.EntityID, lastMonth) == nil && a.OpeningDate <= fin.MonthLast(lastMonth) {
 			has = "no"
 			lacking++
 		}

@@ -26,7 +26,7 @@ const GET: [RegExp, Handler][] = [
   [/^\/api\/review$/, () => F.REVIEW],
   [/^\/api\/counterparties$/, () => F.COUNTERPARTIES],
   [/^\/api\/pairs$/, () => F.PAIRS],
-  [/^\/api\/chains$/, () => [F.CHAIN]],
+  [/^\/api\/chains$/, () => [F.CHAIN_DETAIL]],
   [/^\/api\/chains\/([^/]+)$/, () => F.CHAIN_DETAIL],
   [/^\/api\/imports$/, () => F.IMPORTS],
   [/^\/api\/invoices$/, (_m, _b, q) => F.INVOICES.filter((i) => !q.get("direction") || i.direction === q.get("direction"))],

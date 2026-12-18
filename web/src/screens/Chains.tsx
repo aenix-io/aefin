@@ -128,7 +128,7 @@ function ChainForm({ detail, reload }: { detail: ChainDetail; reload: () => void
   const cpOpts: Option[] = meta.counterparties.map((x) => ({ value: x.id, label: x.name }));
 
   const setLink = (i: number, p: Partial<ChainLink>) => setC((cc) => ({ ...cc, links: cc.links.map((l, k) => (k === i ? { ...l, ...p } : l)) }));
-  const setEv = (i: number, j: number, p: Partial<Evidence>) => setLink(i, { evidence: (c.links[i].evidence ?? []).map((e, k) => (k === j ? { ...e, ...p } : e)) });
+  const setEv = (i: number, j: number, p: Partial<Evidence>) => setLink(i, { evidence: c.links[i].evidence.map((e, k) => (k === j ? { ...e, ...p } : e)) });
 
   const save = async () => {
     const bad = c.links.findIndex((l) => !l.person || !d.parseTyped(l.amount || "") || !l.currency);
@@ -268,7 +268,7 @@ function ChainForm({ detail, reload }: { detail: ChainDetail; reload: () => void
               </div>
               <div className="fin-evidence">
                 <span className="fin-label">Evidence</span>
-                {(l.evidence ?? []).map((ev, j) => {
+                {l.evidence.map((ev, j) => {
                   const url = ev.kind === "tx_hash" ? explorerURL(ev.network, ev.value) : "";
                   return (
                     <div key={j} className="fin-ev-row">
@@ -319,12 +319,12 @@ function ChainForm({ detail, reload }: { detail: ChainDetail; reload: () => void
                           <Icon name="external" size={12} /> Explorer
                         </a>
                       )}
-                      {canWrite && <IconButton icon="x" label="Remove this evidence" onClick={() => setLink(i, { evidence: (l.evidence ?? []).filter((_, k) => k !== j) })} />}
+                      {canWrite && <IconButton icon="x" label="Remove this evidence" onClick={() => setLink(i, { evidence: l.evidence.filter((_, k) => k !== j) })} />}
                     </div>
                   );
                 })}
                 {canWrite && (
-                  <button type="button" className="ui-link-btn" onClick={() => setLink(i, { evidence: [...(l.evidence ?? []), { kind: "tx_hash", network: "tron", value: "" }] })}>
+                  <button type="button" className="ui-link-btn" onClick={() => setLink(i, { evidence: [...l.evidence, { kind: "tx_hash", network: "tron", value: "" }] })}>
                     <Icon name="plus" size={12} /> Add evidence
                   </button>
                 )}
