@@ -47,6 +47,7 @@ export function ruleText(r: Rule, look: Lookup): string {
 
 export const SOURCE_LABEL: Record<string, string> = {
   rule: "Rule",
+  manual: "Set by hand",
   history: "Like a past line",
   template: "Template",
   claude: "Claude",

@@ -145,15 +145,15 @@ function ClosesBlock() {
   );
 }
 
-/** missingStatements: money accounts with no accepted import covering the
- *  month (wallets and tills are checked at the close instead). */
+/** missingStatements: accounts (all but cash tills) with no accepted
+ *  import covering the month. */
 export function missingStatements(accounts: readonly Account[], imports: readonly Import[], month: string, entity: string): Account[] {
   const first = `${month}-01`;
   const last = `${month}-31`;
   return accounts.filter(
     (a) =>
       !a.archived &&
-      (a.kind === "bank" || a.kind === "card" || a.kind === "processor") &&
+      a.kind !== "cash" &&
       (!entity || a.entity === entity) &&
       (!a.opening_date || a.opening_date <= last) &&
       !imports.some((i) => i.account === a.id && i.status === "accepted" && i.from <= last && i.to >= first),

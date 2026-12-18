@@ -116,8 +116,15 @@ function ChainForm({ detail, reload }: { detail: ChainDetail; reload: () => void
 
   const persons = meta.dims.find((x) => x.id === "person");
   const teams = meta.dims.find((x) => x.id === "team");
-  const personOpts: Option[] = (persons?.values ?? []).filter((v) => !v.archived).map((v) => ({ value: v.id, label: v.name }));
-  const teamOpts: Option[] = (teams?.values ?? []).filter((v) => !v.archived).map((v) => ({ value: v.id, label: v.name }));
+  // a value already on the chain stays visible even when the dimension
+  // does not list it (yet), so saving never drops it
+  const withStored = (opts: Option[], stored: (string | undefined)[]): Option[] => {
+    const have = new Set(opts.map((o) => o.value));
+    const extra = [...new Set(stored.filter((v): v is string => !!v && !have.has(v)))].map((v) => ({ value: v, label: v }));
+    return [...opts, ...extra];
+  };
+  const personOpts = withStored((persons?.values ?? []).filter((v) => !v.archived).map((v) => ({ value: v.id, label: v.name })), c.links.map((l) => l.person));
+  const teamOpts = withStored((teams?.values ?? []).filter((v) => !v.archived).map((v) => ({ value: v.id, label: v.name })), c.links.map((l) => l.team));
   const cpOpts: Option[] = meta.counterparties.map((x) => ({ value: x.id, label: x.name }));
 
   const setLink = (i: number, p: Partial<ChainLink>) => setC((cc) => ({ ...cc, links: cc.links.map((l, k) => (k === i ? { ...l, ...p } : l)) }));

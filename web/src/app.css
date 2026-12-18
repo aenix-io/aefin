@@ -1,6 +1,9 @@
 /* aefin: the finance screens on the platform kit's tokens. Light and dark
    come from tokens.css; nothing here sets a colour of its own. */
 
+/* the kit's charts read their first two series colours from these */
+:root { --sales-series-1: var(--chart-1); --sales-series-2: var(--chart-2); }
+
 .ui-tnum { font-variant-numeric: tabular-nums; }
 .ui-h2 { font: var(--t-h2); margin: 0; }
 .ui-invalid-field .ui-input { border-color: var(--danger); }
@@ -12,6 +15,8 @@
 .fin-head { display: flex; align-items: flex-end; gap: var(--s-4); flex-wrap: wrap; }
 .fin-head-text { flex: 1; min-width: 0; }
 .fin-h1 { font: var(--t-h1); margin: 0; }
+.fin-h1:focus { outline: none; }
+.fin-h1:focus-visible, .ui-h2:focus-visible, .ui-h3:focus-visible { outline: none; box-shadow: none; }
 .fin-sub { margin: var(--s-1) 0 0; color: var(--fg-muted); font: var(--t-small); }
 .fin-head-actions { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
 .fin-offline { background: var(--warning-soft); color: var(--fg); padding: var(--s-2) var(--s-4); font: var(--t-small); }
@@ -82,7 +87,9 @@ td.fin-row-actions { display: table-cell; text-align: right; }
 .fin-split-view { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: var(--s-6); align-items: start; }
 .fin-split-main, .fin-split-side { min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
 .fin-psec { display: flex; flex-direction: column; gap: var(--s-2); }
-.fin-psec-title { font: var(--t-small); font-weight: 600; color: var(--fg-muted); text-transform: none; margin: var(--s-2) 0 0; }
+.fin-psec-title { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; font: var(--t-small); font-weight: 600; color: var(--fg-muted); text-transform: none; margin: var(--s-2) 0 0; }
+.fin-psec-title .fin-suggest { font-weight: normal; }
+.fin-psec > .ui-btn { align-self: flex-start; }
 .fin-panel-body { display: flex; flex-direction: column; gap: var(--s-4); padding: var(--s-3) var(--s-4) var(--s-6); }
 .fin-panel-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; justify-content: flex-end; }
 .fin-panel-links { display: flex; gap: var(--s-3); flex-wrap: wrap; font: var(--t-small); }
@@ -126,7 +133,7 @@ td.fin-row-actions { display: table-cell; text-align: right; }
 /* ---- review ---- */
 .fin-queue { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
 .fin-qitem { display: contents; }
-.fin-qgroup { font: var(--t-small); font-weight: 600; color: var(--fg-muted); padding: var(--s-3) var(--s-2) var(--s-1); border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; z-index: 1; }
+.fin-qgroup { display: flex; gap: var(--s-2); font: var(--t-small); font-weight: 600; color: var(--fg-muted); padding: var(--s-3) var(--s-2) var(--s-1); border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; z-index: 1; }
 .fin-qrow { display: grid; grid-template-columns: 24px 64px minmax(90px, 140px) minmax(140px, 1fr) minmax(110px, auto) minmax(160px, 220px) minmax(100px, auto) minmax(0, 160px); align-items: center; gap: var(--s-2); min-height: 40px; padding: 0 var(--s-2); border-bottom: 1px solid var(--line-soft, var(--line)); cursor: default; }
 .fin-qrow:hover { background: var(--bg-hover); }
 .fin-qrow-focus { background: var(--bg-selected); box-shadow: inset 2px 0 0 var(--accent); }
@@ -136,7 +143,7 @@ td.fin-row-actions { display: table-cell; text-align: right; }
 .fin-qacct { color: var(--fg-muted); font: var(--t-small); }
 .fin-qwho { display: flex; flex-direction: column; min-width: 0; }
 .fin-qwho > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fin-qamt { text-align: right; }
+.fin-qamt { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }
 .fin-qcat { min-width: 0; }
 .fin-qsrc { display: inline-flex; gap: var(--s-1); align-items: center; font: var(--t-small); color: var(--fg-muted); }
 .fin-qdims { min-width: 0; overflow: hidden; }
@@ -144,7 +151,7 @@ td.fin-row-actions { display: table-cell; text-align: right; }
 .fin-more { align-self: center; margin: var(--s-3) 0; }
 .fin-offer { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3); border: 1px solid var(--accent); border-radius: var(--r-2); background: var(--accent-soft); flex-wrap: wrap; }
 .fin-offer-text { flex: 1; min-width: 200px; }
-.fin-why { font: var(--t-small); color: var(--fg-muted); }
+.fin-why { font: var(--t-small); color: var(--fg-muted); margin: 0; }
 .fin-suggest { font: var(--t-small); color: var(--fg-muted); }
 
 /* ---- split editor ---- */
@@ -158,13 +165,15 @@ td.fin-row-actions { display: table-cell; text-align: right; }
 .fin-split-foot { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
 .fin-split-left { font: var(--t-ui); font-weight: 600; }
 .fin-split-total { margin: 0; font: var(--t-small); }
-.fin-splits { display: flex; flex-direction: column; gap: var(--s-1); }
+.fin-splits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
+.fin-splits > li { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 
 /* ---- reports ---- */
 .fin-report { display: flex; flex-direction: column; gap: var(--s-5); }
 .fin-rtable { display: flex; flex-direction: column; gap: var(--s-2); }
 .fin-rtable-head { display: flex; align-items: center; gap: var(--s-2); }
 .fin-rtable-head .ui-h3 { margin: 0; }
+.fin-rtable-scroll th:first-child, .fin-rtable-scroll td:first-child { min-width: 180px; }
 .fin-rtable-scroll { overflow: auto; max-height: 70vh; border: 1px solid var(--line); border-radius: var(--r-2); }
 .fin-rtable-scroll .fin-table td, .fin-rtable-scroll .fin-table th { border-bottom-color: var(--line-soft, var(--line)); }
 .fin-notes p { margin: 0; font: var(--t-small); }
@@ -200,11 +209,13 @@ td.fin-row-actions { display: table-cell; text-align: right; }
 .fin-strip-block { display: flex; flex-direction: column; gap: var(--s-2); }
 .fin-strip-block .ui-h3 { margin: 0; }
 .fin-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(52px, 1fr)); gap: var(--s-1); }
-.fin-month { width: 100%; height: 52px; border-radius: var(--r-2); border: 1px solid var(--line); background: var(--bg-raised); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; color: var(--fg); font: var(--t-small); }
+.fin-strip > li { display: flex; min-width: 0; width: 100%; }
+.fin-strip > li > * { flex: 1; min-width: 0; }
+.fin-month { width: 100%; height: 56px; border-radius: var(--r-2); border: 1px solid var(--line); background: var(--bg-raised); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; color: var(--fg); font: var(--t-small); }
 .fin-month:hover { border-color: var(--line-strong); }
 .fin-month:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .fin-month-name { font-weight: 600; }
-.fin-month-mark { min-height: 14px; display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; }
+.fin-month-mark { min-height: 14px; display: inline-flex; align-items: center; gap: 3px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-variant-numeric: tabular-nums; }
 .fin-month-closed { background: var(--bg-subtle); color: var(--fg-muted); }
 .fin-month-ready { border-color: var(--success); background: var(--success-soft); }
 .fin-month-blocked { border-color: var(--warning); background: var(--warning-soft); }
@@ -249,6 +260,10 @@ td.fin-row-actions { display: table-cell; text-align: right; }
   .fin-setup-nav ul { display: none; }
   .fin-setup-select { display: block; width: 100%; }
   .fin-charts-two { grid-template-columns: minmax(0, 1fr); }
+  .fin-keys-hint { display: none; }
+  .fin-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+  .fin-kpis .sales-kpi { min-height: 0; padding: var(--s-2) var(--s-3); }
+  .fin-kpis .sales-kpi-value { font-size: 1.35rem; }
   .fin-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .fin-search { width: 100%; }
   .fin-qrow { grid-template-columns: 24px minmax(0, 1fr) auto; grid-auto-rows: auto; padding: var(--s-2); row-gap: 2px; }
@@ -258,3 +273,7 @@ td.fin-row-actions { display: table-cell; text-align: right; }
   .fin-dl-row { grid-template-columns: 1fr; gap: 0; }
   .fin-table th, .fin-table td { padding: 0 var(--s-2); }
 }
+
+/* the kit's charts label their axes with text.sales-axis, which the kit's
+   line rule would outline; labels are read, not drawn */
+svg text.sales-axis { stroke: none; fill: var(--fg-muted); font-size: 11px; font-variant-numeric: tabular-nums; }

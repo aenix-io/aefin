@@ -220,3 +220,48 @@ describe("other screen logic", () => {
     expect(monthState(undefined, "2026-12", "2026-12-18")).toBe("future");
   });
 });
+
+describe("fixes from the browser pass", () => {
+  it("money in an entity-currency column takes the row's currency", async () => {
+    const { rowCurrency } = await import("./parts/report");
+    const row = { cells: { currency: { t: "CZK" } } } as never;
+    expect(rowCurrency(row, { key: "local", label: "Cash, entity currency" } as never, "USD")).toBe("CZK");
+    expect(rowCurrency(row, { key: "usd", label: "Cash" } as never, "USD")).toBe("USD");
+    expect(rowCurrency(row, { key: "x", label: "Cash", currency: "EUR" } as never, "USD")).toBe("EUR");
+  });
+
+  it("null lists from the server become empty lists", async () => {
+    const { fillLists } = await import("./api");
+    const v = fillLists({ txn: { splits: null, note: null }, invoices: null, users: null }) as Record<string, unknown>;
+    expect(v.invoices).toEqual([]);
+    expect((v.txn as Record<string, unknown>).splits).toEqual([]);
+    expect((v.txn as Record<string, unknown>).note).toBeNull();
+    expect(v.users).toBeNull();
+  });
+
+  it("forecast weeks are labelled by their date", async () => {
+    const { xLabel } = await import("./parts/report");
+    expect(xLabel("Week 3 (2027-01-01)", [])).toMatch(/1 Jan/);
+  });
+
+  it("lines to confirm become one check", async () => {
+    const { groupProblems } = await import("./screens/Close");
+    const ps = [
+      { kind: "unconfirmed", account: "a", txn: "t1", detail: "x", blocking: true },
+      { kind: "unconfirmed", account: "b", txn: "t2", detail: "y", blocking: true },
+      { kind: "no_statement", account: "w", detail: "z", blocking: true },
+    ];
+    const g = groupProblems(ps);
+    expect(g).toHaveLength(2);
+    expect(g[0].detail).toBe("2 lines of this month are not confirmed yet.");
+    expect(g[0].account).toBeUndefined();
+  });
+
+  it("a plan parent row stays empty where no child has a figure", async () => {
+    const { sumRows } = await import("./parts/grid");
+    const cells = { a: ["1", "", ...Array(10).fill("")], b: ["2", "", ...Array(10).fill("")] };
+    const r = sumRows(cells, ["a", "b"]);
+    expect(r[1]).toBe("");
+    expect(Number(r[0])).toBe(3);
+  });
+});

@@ -124,7 +124,7 @@ function InvoiceList({ rows: all, dir }: { rows: InvoiceRow[]; dir: string }) {
         id: r.id,
         values: {
           number: r.number,
-          counterparty: look.counterparty.get(r.counterparty)?.name ?? r.counterparty,
+          counterparty: look.counterparty.get(r.counterparty)?.name || r.counterparty || r.customer || "",
           issue: r.issue_date,
           due: r.due_date,
           total: { amount: Number(r.total), currency: r.currency },
@@ -175,7 +175,7 @@ function InvoiceList({ rows: all, dir }: { rows: InvoiceRow[]; dir: string }) {
               ))}
             </tbody>
           </table>
-          {dir === "issued" && <p className="fin-dso">Customers pay in {days_ === null ? "— (no paid invoices in the last year)" : days(days_)} on average (DSO).</p>}
+          {dir === "issued" && <p className="fin-dso">{days_ === null ? "No invoice was paid in the last year, so the average time customers take to pay (DSO) is not known yet." : <>Customers pay in {days(days_)} on average (DSO).</>}</p>}
         </section>
       )}
       {all.length > 0 && (
