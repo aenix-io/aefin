@@ -85,7 +85,9 @@ func (s *Service) Sniff(v Visitor, name string, data []byte) (SniffResult, error
 // matchAccounts finds the own accounts a statement names.
 func matchAccounts(d *fin.Dataset, st importer.Statement) []string {
 	var out []string
-	norm := func(s string) string { return strings.ToUpper(strings.ReplaceAll(strings.ReplaceAll(s, " ", ""), "-", "")) }
+	norm := func(s string) string {
+		return strings.ToUpper(strings.ReplaceAll(strings.ReplaceAll(s, " ", ""), "-", ""))
+	}
 	for _, a := range d.Accounts {
 		switch {
 		case st.IBAN != "" && a.IBAN != "" && norm(a.IBAN) == norm(st.IBAN):

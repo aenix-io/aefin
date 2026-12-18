@@ -203,9 +203,9 @@ func (s *Service) Unpair(v Visitor, id string) (string, error) {
 
 // ChainView is a chain with its source lines and the summary.
 type ChainView struct {
-	Chain   fin.Chain          `json:"chain"`
-	Txns    []fin.Txn          `json:"txns"`
-	Summary ChainSummary       `json:"summary"`
+	Chain   fin.Chain    `json:"chain"`
+	Txns    []fin.Txn    `json:"txns"`
+	Summary ChainSummary `json:"summary"`
 }
 
 // ChainSummary is how much reached the people and how much the

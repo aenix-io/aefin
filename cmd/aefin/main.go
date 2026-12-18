@@ -18,9 +18,9 @@ import (
 	"syscall"
 	"time"
 
-	githttp "github.com/go-git/go-git/v5/plumbing/transport/http"
 	"github.com/aenix-io/aeman/pkg/gitstore"
 	"github.com/aenix-io/aemarket/pkg/platform/blobstore"
+	githttp "github.com/go-git/go-git/v5/plumbing/transport/http"
 
 	"github.com/aenix-io/aefin/internal/rates"
 	"github.com/aenix-io/aefin/internal/server"

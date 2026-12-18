@@ -687,7 +687,9 @@ func (s *Service) AddRate(v Visitor, r fin.Rate) (fin.Rate, int, string, error) 
 			}
 		}
 		list = append(list, r)
-		sort.Slice(list, func(i, j int) bool { return list[i].Date+list[i].Base+list[i].Quote < list[j].Date+list[j].Base+list[j].Quote })
+		sort.Slice(list, func(i, j int) bool {
+			return list[i].Date+list[i].Base+list[i].Quote < list[j].Date+list[j].Base+list[j].Quote
+		})
 		ws := []store.Write{{Path: store.RatesPath(r.Source, month), Value: list}}
 		rates := append(append([]fin.Rate{}, d.Rates...), r)
 		book := fin.NewRateBook(rates)

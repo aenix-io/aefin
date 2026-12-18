@@ -276,18 +276,18 @@ func (s *Service) maskTxns(v Visitor, d *fin.Dataset, ts []fin.Txn) []fin.Txn {
 
 // TxnDetail is a transaction with everything around it.
 type TxnDetail struct {
-	Txn          fin.Txn            `json:"txn"`
-	Account      fin.Account        `json:"account"`
-	Counterparty *fin.Counterparty  `json:"counterparty"`
-	Pair         *fin.Pair          `json:"pair"`
-	PairTxn      *fin.Txn           `json:"pair_txn"`
-	Chain        *fin.Chain         `json:"chain"`
-	Allocations  []fin.Allocation   `json:"allocations"`
-	Invoices     []fin.Invoice      `json:"invoices"`
-	Documents    []fin.Document     `json:"documents"`
-	History      []HistoryEntry     `json:"history"`
-	Proposals    Proposals          `json:"proposals"`
-	Locked       bool               `json:"locked"`
+	Txn          fin.Txn           `json:"txn"`
+	Account      fin.Account       `json:"account"`
+	Counterparty *fin.Counterparty `json:"counterparty"`
+	Pair         *fin.Pair         `json:"pair"`
+	PairTxn      *fin.Txn          `json:"pair_txn"`
+	Chain        *fin.Chain        `json:"chain"`
+	Allocations  []fin.Allocation  `json:"allocations"`
+	Invoices     []fin.Invoice     `json:"invoices"`
+	Documents    []fin.Document    `json:"documents"`
+	History      []HistoryEntry    `json:"history"`
+	Proposals    Proposals         `json:"proposals"`
+	Locked       bool              `json:"locked"`
 }
 
 // Proposals are the pairs and invoice matches proposed for a line.

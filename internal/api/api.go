@@ -153,7 +153,9 @@ func (h *Handler) routes() []route {
 	s := h.svc
 	return []route{
 		// session and reference data
-		{"GET /api/access", func(_ http.ResponseWriter, _ *http.Request, v service.Visitor) (any, error) { return s.AccessOf(v), nil }},
+		{"GET /api/access", func(_ http.ResponseWriter, _ *http.Request, v service.Visitor) (any, error) {
+			return s.AccessOf(v), nil
+		}},
 		{"GET /api/meta", func(_ http.ResponseWriter, _ *http.Request, v service.Visitor) (any, error) { return s.Meta(v) }},
 		{"GET /api/status", func(_ http.ResponseWriter, _ *http.Request, v service.Visitor) (any, error) {
 			var lb map[string]any
@@ -162,7 +164,9 @@ func (h *Handler) routes() []route {
 			}
 			return s.StatusOf(lb), nil
 		}},
-		{"GET /api/search", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) { return s.Search(v, q(r, "q")), nil }},
+		{"GET /api/search", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
+			return s.Search(v, q(r, "q")), nil
+		}},
 		{"POST /api/undo", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
 			var in struct{ Token string }
 			if err := decode(r, &in); err != nil {
@@ -171,7 +175,9 @@ func (h *Handler) routes() []route {
 			redo, err := s.Undo(v, in.Token)
 			return map[string]any{"undo": redo}, err
 		}},
-		{"GET /api/audit", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) { return s.AuditLog(v, q(r, "month")) }},
+		{"GET /api/audit", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
+			return s.AuditLog(v, q(r, "month"))
+		}},
 		{"PUT /api/settings", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
 			var in fin.Settings
 			if err := decode(r, &in); err != nil {
@@ -263,7 +269,9 @@ func (h *Handler) routes() []route {
 			}
 			return s.Txns(v, f)
 		}},
-		{"GET /api/txns/{id}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) { return s.Txn(v, r.PathValue("id")) }},
+		{"GET /api/txns/{id}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
+			return s.Txn(v, r.PathValue("id"))
+		}},
 		{"PUT /api/txns/{id}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
 			var in service.TxnEdit
 			if err := decode(r, &in); err != nil {
@@ -379,7 +387,9 @@ func (h *Handler) routes() []route {
 			return map[string]any{"undo": undo}, err
 		}},
 		{"GET /api/chains", func(_ http.ResponseWriter, _ *http.Request, v service.Visitor) (any, error) { return s.Chains(v), nil }},
-		{"GET /api/chains/{id}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) { return s.Chain(v, r.PathValue("id")) }},
+		{"GET /api/chains/{id}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
+			return s.Chain(v, r.PathValue("id"))
+		}},
 		{"POST /api/chains", h.putChain(true)},
 		{"PUT /api/chains/{id}", h.putChain(false)},
 		{"DELETE /api/chains/{id}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
@@ -450,7 +460,9 @@ func (h *Handler) routes() []route {
 		{"GET /api/invoices", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
 			return s.Invoices(v, service.InvoiceFilter{Entity: q(r, "entity"), Direction: q(r, "direction"), Status: q(r, "status"), Customer: q(r, "customer"), Q: q(r, "q")}), nil
 		}},
-		{"GET /api/invoices/{id}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) { return s.Invoice(v, r.PathValue("id")) }},
+		{"GET /api/invoices/{id}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
+			return s.Invoice(v, r.PathValue("id"))
+		}},
 		{"GET /api/invoices/{id}/matches", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
 			d, err := s.Invoice(v, r.PathValue("id"))
 			return d.Matches, err
@@ -483,7 +495,9 @@ func (h *Handler) routes() []route {
 		}},
 
 		// plan, contracts, recurring
-		{"GET /api/budgets/{id}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) { return s.Budget(v, r.PathValue("id")) }},
+		{"GET /api/budgets/{id}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
+			return s.Budget(v, r.PathValue("id"))
+		}},
 		{"POST /api/budgets", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
 			var in struct {
 				Entity   string `json:"entity"`
@@ -521,7 +535,9 @@ func (h *Handler) routes() []route {
 			undo, err := s.ActivateBudget(v, r.PathValue("id"))
 			return map[string]any{"undo": undo}, err
 		}},
-		{"GET /api/contracts", func(_ http.ResponseWriter, _ *http.Request, v service.Visitor) (any, error) { return s.Contracts(v), nil }},
+		{"GET /api/contracts", func(_ http.ResponseWriter, _ *http.Request, v service.Visitor) (any, error) {
+			return s.Contracts(v), nil
+		}},
 		{"POST /api/contracts", h.putContract(true)},
 		{"PUT /api/contracts/{id}", h.putContract(false)},
 		{"DELETE /api/contracts/{id}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
@@ -539,8 +555,12 @@ func (h *Handler) routes() []route {
 			c, u, undo, err := s.SyncCRM(v, in.Entity, in.Deals)
 			return map[string]any{"created": c, "updated": u, "undo": undo}, err
 		}},
-		{"GET /api/recurring", func(_ http.ResponseWriter, _ *http.Request, v service.Visitor) (any, error) { return s.RecurringItems(v), nil }},
-		{"POST /api/recurring/detect", func(_ http.ResponseWriter, _ *http.Request, v service.Visitor) (any, error) { return s.DetectRecurring(v), nil }},
+		{"GET /api/recurring", func(_ http.ResponseWriter, _ *http.Request, v service.Visitor) (any, error) {
+			return s.RecurringItems(v), nil
+		}},
+		{"POST /api/recurring/detect", func(_ http.ResponseWriter, _ *http.Request, v service.Visitor) (any, error) {
+			return s.DetectRecurring(v), nil
+		}},
 		{"POST /api/recurring", h.putRecurring(true)},
 		{"PUT /api/recurring/{id}", h.putRecurring(false)},
 		{"DELETE /api/recurring/{id}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
@@ -549,7 +569,9 @@ func (h *Handler) routes() []route {
 		}},
 
 		// month close
-		{"GET /api/closes", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) { return s.Closes(v, q(r, "entity")), nil }},
+		{"GET /api/closes", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
+			return s.Closes(v, q(r, "entity")), nil
+		}},
 		{"GET /api/closes/{entity}/{month}", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
 			return s.CloseStatus(v, r.PathValue("entity"), r.PathValue("month"), nil)
 		}},
@@ -590,7 +612,9 @@ func (h *Handler) routes() []route {
 			n, undo, err := s.FetchRates(r.Context(), v, in.Source, in.From, in.To)
 			return map[string]any{"added": n, "undo": undo}, err
 		}},
-		{"GET /api/lots", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) { return s.LotsList(v, q(r, "account")), nil }},
+		{"GET /api/lots", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
+			return s.LotsList(v, q(r, "account")), nil
+		}},
 		{"GET /api/valuations", func(_ http.ResponseWriter, r *http.Request, v service.Visitor) (any, error) {
 			return s.ValuationsList(v, q(r, "account")), nil
 		}},

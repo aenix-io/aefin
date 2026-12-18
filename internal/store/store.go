@@ -40,15 +40,17 @@ func AccountPath(id string) string      { return "accounts/" + id + ".yaml" }
 func ImportPath(i fin.Import) string    { return "imports/" + monthDir(i.To) + "/" + i.ID + ".yaml" }
 func TxnPath(t fin.Txn) string          { return "txns/" + monthDir(t.Date) + "/" + t.ID + ".yaml" }
 func CounterpartyPath(id string) string { return "counterparties/" + id + ".yaml" }
-func InvoicePath(i fin.Invoice) string  { return "invoices/" + yearDir(i.IssueDate) + "/" + i.ID + ".yaml" }
-func AllocationPath(id string) string   { return "allocations/" + id + ".yaml" }
-func PairPath(id string) string         { return "pairs/" + id + ".yaml" }
-func ChainPath(id string) string        { return "chains/" + id + ".yaml" }
-func RulePath(id string) string         { return "rules/" + id + ".yaml" }
-func TemplatePath(id string) string     { return "templates/" + id + ".yaml" }
-func DimPath(kind string) string        { return "dims/" + kind + ".yaml" }
-func MapPath(entity string) string      { return "maps/" + entity + ".yaml" }
-func BudgetPath(id string) string       { return "budgets/" + id + ".yaml" }
+func InvoicePath(i fin.Invoice) string {
+	return "invoices/" + yearDir(i.IssueDate) + "/" + i.ID + ".yaml"
+}
+func AllocationPath(id string) string { return "allocations/" + id + ".yaml" }
+func PairPath(id string) string       { return "pairs/" + id + ".yaml" }
+func ChainPath(id string) string      { return "chains/" + id + ".yaml" }
+func RulePath(id string) string       { return "rules/" + id + ".yaml" }
+func TemplatePath(id string) string   { return "templates/" + id + ".yaml" }
+func DimPath(kind string) string      { return "dims/" + kind + ".yaml" }
+func MapPath(entity string) string    { return "maps/" + entity + ".yaml" }
+func BudgetPath(id string) string     { return "budgets/" + id + ".yaml" }
 func RatesPath(source, month string) string {
 	return "rates/" + source + "/" + month + ".yaml"
 }
@@ -78,13 +80,13 @@ func yearDir(date string) string {
 
 // AuditEvent is a sign-in, sign-out, MCP token grant or export.
 type AuditEvent struct {
-	ID       string `yaml:"id" json:"id"`
-	Kind     string `yaml:"kind" json:"kind"`
-	Actor    string `yaml:"actor" json:"actor"`
-	At       string `yaml:"at" json:"at"`
-	What     string `yaml:"what,omitempty" json:"what"`
-	Count    int    `yaml:"count,omitempty" json:"count"`
-	Detail   string `yaml:"detail,omitempty" json:"detail"`
+	ID     string `yaml:"id" json:"id"`
+	Kind   string `yaml:"kind" json:"kind"`
+	Actor  string `yaml:"actor" json:"actor"`
+	At     string `yaml:"at" json:"at"`
+	What   string `yaml:"what,omitempty" json:"what"`
+	Count  int    `yaml:"count,omitempty" json:"count"`
+	Detail string `yaml:"detail,omitempty" json:"detail"`
 }
 
 // Write is one file of a commit: Value is a record (or a slice of rates)
@@ -489,7 +491,9 @@ func (s *Store) rebuild(tops map[string]bool) {
 	}
 	if want("valuations") {
 		d.Valuations = typed[fin.Valuation](collect("valuations"))
-		sort.Slice(d.Valuations, func(i, j int) bool { return d.Valuations[i].Date+d.Valuations[i].ID < d.Valuations[j].Date+d.Valuations[j].ID })
+		sort.Slice(d.Valuations, func(i, j int) bool {
+			return d.Valuations[i].Date+d.Valuations[i].ID < d.Valuations[j].Date+d.Valuations[j].ID
+		})
 	}
 	if want("audit") {
 		s.audit = typed[AuditEvent](collect("audit"))

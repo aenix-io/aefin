@@ -10,9 +10,9 @@ import (
 
 // ReviewQueue is the month's unconfirmed lines.
 type ReviewQueue struct {
-	Items  []fin.Txn           `json:"items"`
-	Counts []ReviewCount       `json:"counts"`
-	Pairs  []fin.PairProposal  `json:"pairs"`
+	Items  []fin.Txn          `json:"items"`
+	Counts []ReviewCount      `json:"counts"`
+	Pairs  []fin.PairProposal `json:"pairs"`
 }
 
 // ReviewCount is how many lines wait per entity and month.
