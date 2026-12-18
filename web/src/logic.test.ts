@@ -218,6 +218,7 @@ describe("other screen logic", () => {
   it("draws the close strip", () => {
     expect(stripMonths("2026-12-18")).toHaveLength(12);
     expect(monthState(undefined, "2026-12", "2026-12-18")).toBe("future");
+    expect(monthState(undefined, "2026-03", "2026-12-18")).toBe("before");
   });
 });
 
