@@ -1,3 +1,8 @@
+//go:build !race
+
+// The time limits hold for a normal build; the race detector slows every
+// report several times, so this file is left out of -race runs.
+
 package report
 
 import (
