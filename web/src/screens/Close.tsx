@@ -19,16 +19,19 @@ import { useFin, useLoad, useWrite } from "../store";
 import type { Close, CloseProblem, CloseRow, CloseStatus } from "../types";
 import { loadAllTxns } from "./Transactions";
 
-export type MonthState = "closed" | "ready" | "blocked" | "future";
+export type MonthState = "closed" | "ready" | "blocked" | "future" | "before";
 
 /** monthState: how a month of the strip is drawn. */
 export function monthState(r: CloseRow | undefined, month: string, today: string): MonthState {
   if (r?.closed) return "closed";
   if (month >= today.slice(0, 7)) return "future";
+  // The server lists the months from the entity's history start on; an
+  // earlier month has nothing to close.
+  if (!r) return "before";
   return r?.status.ready ? "ready" : "blocked";
 }
 
-const STATE_LABEL: Record<MonthState, string> = { closed: "Closed", ready: "Ready to close", blocked: "Not ready", future: "In progress" };
+const STATE_LABEL: Record<MonthState, string> = { closed: "Closed", ready: "Ready to close", blocked: "Not ready", future: "In progress", before: "Before the history starts" };
 
 /** stripMonths: the twelve months up to the current one. */
 export function stripMonths(today: string, n = 12): string[] {
@@ -78,7 +81,7 @@ function Strip({ entity }: { entity: string }) {
                 return (
                   <li key={m}>
                     <Tooltip label={`${monthName(m)}: ${note}`}>
-                      <button type="button" className={`fin-month fin-month-${st}`} aria-label={`${monthName(m)}: ${note}`} onClick={() => navigate(`/close/${encodeURIComponent(entity)}/${m}`)}>
+                      <button type="button" className={`fin-month fin-month-${st}`} aria-label={`${monthName(m)}: ${note}`} disabled={st === "before"} onClick={() => navigate(`/close/${encodeURIComponent(entity)}/${m}`)}>
                         <span className="fin-month-name">{monthName(m, "short")}</span>
                         <span className="fin-month-mark" aria-hidden="true">
                           {st === "closed" ? (
@@ -91,6 +94,8 @@ function Strip({ entity }: { entity: string }) {
                             </>
                           ) : st === "blocked" ? (
                             r?.status.unconfirmed ? `${r.status.unconfirmed} to confirm` : "Not ready"
+                          ) : st === "before" ? (
+                            "No history"
                           ) : (
                             "In progress"
                           )}

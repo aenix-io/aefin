@@ -271,7 +271,7 @@ function Queue({ queue, set, reload }: { queue: ReviewQueue; set: (fn: (q: Revie
       title="Review"
       sub={
         total
-          ? `${plural(total, "line")} to confirm${entity ? ` in ${look.entityName(entity)}` : ""}${q.month ? `, ${monthName(q.month)}` : ""}.`
+          ? endSentence(`${plural(total, "line")} to confirm${entity ? ` in ${look.entityName(entity)}` : ""}${q.month ? `, ${monthName(q.month)}` : ""}`)
           : undefined
       }
     >
@@ -637,3 +637,8 @@ function RuleOffer({ offer, onClose, onSaved }: { offer: Offer; onClose: () => v
   );
 }
 
+/** endSentence ends a sentence with a full stop unless it already ends
+ * with one (an entity name such as "Demo Labs s.r.o."). */
+export function endSentence(s: string): string {
+  return s.endsWith(".") ? s : s + ".";
+}

@@ -220,6 +220,7 @@ td.fin-row-actions { display: table-cell; text-align: right; }
 .fin-month-ready { border-color: var(--success); background: var(--success-soft); }
 .fin-month-blocked { border-color: var(--warning); background: var(--warning-soft); }
 .fin-month-future { border-style: dashed; color: var(--fg-faint); }
+.fin-month-before { border-style: dotted; color: var(--fg-faint); background: transparent; cursor: default; }
 .fin-close-head { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 .fin-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
 .fin-check { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-2); }
@@ -264,7 +265,7 @@ td.fin-row-actions { display: table-cell; text-align: right; }
   .fin-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
   .fin-kpis .sales-kpi { min-height: 0; padding: var(--s-2) var(--s-3); }
   .fin-kpis .sales-kpi-value { font-size: 1.35rem; }
-  .fin-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .fin-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fin-search { width: 100%; }
   .fin-qrow { grid-template-columns: 24px minmax(0, 1fr) auto; grid-auto-rows: auto; padding: var(--s-2); row-gap: 2px; }
   .fin-qrow .fin-qdate, .fin-qrow .fin-qacct, .fin-qrow .fin-qdims { display: none; }
