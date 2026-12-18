@@ -1,0 +1,3 @@
+[submodule "web/vendor/aemarket"]
+	path = web/vendor/aemarket
+	url = https://github.com/aenix-io/aemarket.git
