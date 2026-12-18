@@ -97,6 +97,7 @@ const (
 	FormatCSV     = "csv" // generic CSV with a column mapping
 	FormatPDF     = "pdf" // rows extracted by Claude over MCP
 	FormatManual  = "manual"
+	FormatISDOC   = "isdoc" // an ISDOC invoice (XML, .isdocx, or embedded in a PDF)
 )
 
 // Import statuses.
@@ -359,6 +360,11 @@ type Allocation struct {
 	Fee           Dec    `yaml:"fee,omitempty" json:"fee"`
 	By            string `yaml:"by,omitempty" json:"by"`
 	At            string `yaml:"at,omitempty" json:"at"`
+
+	// Date is the payment's date (the transaction's). Reports fill it from
+	// the transaction when it is empty; InvoiceState reads it for the paid
+	// date and falls back to the day of At.
+	Date string `yaml:"date,omitempty" json:"date"`
 }
 
 // Pair kinds.

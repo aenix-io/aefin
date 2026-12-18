@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="http://isdoc.cz/namespace/2013" version="6.0.2">
+  <DocumentType>1</DocumentType>
+  <ID>2026-0141</ID>
+  <UUID>6F1C2D3E-4A5B-4C6D-8E9F-0A1B2C3D4E5F</UUID>
+  <IssueDate>2026-10-31</IssueDate>
+  <TaxPointDate>2026-10-31</TaxPointDate>
+  <VATApplicable>true</VATApplicable>
+  <ElectronicPossibilityAgreementReference></ElectronicPossibilityAgreementReference>
+  <Note>Support and development, October 2026</Note>
+  <LocalCurrencyCode>CZK</LocalCurrencyCode>
+  <ForeignCurrencyCode>EUR</ForeignCurrencyCode>
+  <CurrRate>24.80</CurrRate>
+  <RefCurrRate>1</RefCurrRate>
+  <AccountingSupplierParty>
+    <Party>
+      <PartyIdentification><ID>12345678</ID></PartyIdentification>
+      <PartyName><Name>Northwind s.r.o.</Name></PartyName>
+      <PostalAddress><StreetName>Example street</StreetName><BuildingNumber>1</BuildingNumber><CityName>Praha</CityName><PostalZone>11000</PostalZone><Country><IdentificationCode>CZ</IdentificationCode><Name>Česká republika</Name></Country></PostalAddress>
+      <PartyTaxScheme><CompanyID>CZ12345678</CompanyID><TaxScheme>VAT</TaxScheme></PartyTaxScheme>
+    </Party>
+  </AccountingSupplierParty>
+  <AccountingCustomerParty>
+    <Party>
+      <PartyIdentification><ID>HRB 999999</ID></PartyIdentification>
+      <PartyName><Name>Example GmbH</Name></PartyName>
+      <PostalAddress><StreetName>Beispielweg</StreetName><BuildingNumber>5</BuildingNumber><CityName>Berlin</CityName><PostalZone>10115</PostalZone><Country><IdentificationCode>DE</IdentificationCode><Name>Deutschland</Name></Country></PostalAddress>
+      <PartyTaxScheme><CompanyID>DE999999999</CompanyID><TaxScheme>VAT</TaxScheme></PartyTaxScheme>
+    </Party>
+  </AccountingCustomerParty>
+  <InvoiceLines>
+    <InvoiceLine>
+      <ID>1</ID>
+      <InvoicedQuantity unitCode="HUR">100</InvoicedQuantity>
+      <LineExtensionAmount>247520.00</LineExtensionAmount>
+      <LineExtensionAmountCurr>9980.65</LineExtensionAmountCurr>
+      <LineExtensionAmountTaxInclusive>247520.00</LineExtensionAmountTaxInclusive>
+      <LineExtensionAmountTaxInclusiveCurr>9980.65</LineExtensionAmountTaxInclusiveCurr>
+      <LineExtensionTaxAmount>0.00</LineExtensionTaxAmount>
+      <UnitPrice>2475.20</UnitPrice>
+      <UnitPriceTaxInclusive>2475.20</UnitPriceTaxInclusive>
+      <ClassifiedTaxCategory><Percent>0</Percent><VATCalculationMethod>0</VATCalculationMethod><VATApplicable>false</VATApplicable><LocalReverseChargeFlag>false</LocalReverseChargeFlag></ClassifiedTaxCategory>
+      <Item><Description>Development, October 2026 (reverse charge)</Description></Item>
+    </InvoiceLine>
+    <InvoiceLine>
+      <ID>2</ID>
+      <InvoicedQuantity unitCode="C62">1</InvoicedQuantity>
+      <LineExtensionAmount>52576.00</LineExtensionAmount>
+      <LineExtensionAmountCurr>2119.35</LineExtensionAmountCurr>
+      <LineExtensionAmountTaxInclusive>52576.00</LineExtensionAmountTaxInclusive>
+      <LineExtensionAmountTaxInclusiveCurr>2119.35</LineExtensionAmountTaxInclusiveCurr>
+      <LineExtensionTaxAmount>0.00</LineExtensionTaxAmount>
+      <UnitPrice>52576.00</UnitPrice>
+      <UnitPriceTaxInclusive>52576.00</UnitPriceTaxInclusive>
+      <ClassifiedTaxCategory><Percent>0</Percent><VATCalculationMethod>0</VATCalculationMethod></ClassifiedTaxCategory>
+      <Item><Description>Support plan, October 2026</Description></Item>
+    </InvoiceLine>
+  </InvoiceLines>
+  <TaxTotal>
+    <TaxSubTotal><TaxableAmount>300096.00</TaxableAmount><TaxAmount>0.00</TaxAmount><TaxInclusiveAmount>300096.00</TaxInclusiveAmount><AlreadyClaimedTaxableAmount>0</AlreadyClaimedTaxableAmount><AlreadyClaimedTaxAmount>0</AlreadyClaimedTaxAmount><AlreadyClaimedTaxInclusiveAmount>0</AlreadyClaimedTaxInclusiveAmount><DifferenceTaxableAmount>300096.00</DifferenceTaxableAmount><DifferenceTaxAmount>0</DifferenceTaxAmount><DifferenceTaxInclusiveAmount>300096.00</DifferenceTaxInclusiveAmount><TaxCategory><Percent>0</Percent></TaxCategory></TaxSubTotal>
+    <TaxAmount>0.00</TaxAmount>
+    <TaxAmountCurr>0.00</TaxAmountCurr>
+  </TaxTotal>
+  <LegalMonetaryTotal>
+    <TaxExclusiveAmount>300096.00</TaxExclusiveAmount>
+    <TaxExclusiveAmountCurr>12100.00</TaxExclusiveAmountCurr>
+    <TaxInclusiveAmount>300096.00</TaxInclusiveAmount>
+    <TaxInclusiveAmountCurr>12100.00</TaxInclusiveAmountCurr>
+    <AlreadyClaimedTaxExclusiveAmount>0</AlreadyClaimedTaxExclusiveAmount>
+    <AlreadyClaimedTaxInclusiveAmount>0</AlreadyClaimedTaxInclusiveAmount>
+    <DifferenceTaxExclusiveAmount>300096.00</DifferenceTaxExclusiveAmount>
+    <DifferenceTaxInclusiveAmount>300096.00</DifferenceTaxInclusiveAmount>
+    <PayableRoundingAmount>0</PayableRoundingAmount>
+    <PaidDepositsAmount>0</PaidDepositsAmount>
+    <PayableAmount>300096.00</PayableAmount>
+    <PayableAmountCurr>12100.00</PayableAmountCurr>
+  </LegalMonetaryTotal>
+  <PaymentMeans>
+    <Payment>
+      <PaidAmount>12100.00</PaidAmount>
+      <PaymentMeansCode>42</PaymentMeansCode>
+      <Details>
+        <PaymentDueDate>2026-11-14</PaymentDueDate>
+        <ID>1234567890</ID>
+        <BankCode>5500</BankCode>
+        <Name>Raiffeisenbank</Name>
+        <IBAN>CZ71 5500 0000 0012 3456 7890</IBAN>
+        <BIC>RZBCCZPP</BIC>
+        <VariableSymbol>20260141</VariableSymbol>
+      </Details>
+    </Payment>
+  </PaymentMeans>
+</Invoice>

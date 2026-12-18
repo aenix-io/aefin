@@ -1,0 +1,55 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - misspell
+    - nilerr
+    - unconvert
+    - whitespace
+  settings:
+    gosec:
+      excludes:
+        - G115 # integer conversions in the decimal type are range-checked by hand
+        - G120 # every body is wrapped in http.MaxBytesReader before parsing
+        - G705 # CSV and documents go out as attachments or under a sandbox CSP
+    misspell:
+      ignore-rules:
+        - currate # an OFX element name
+    staticcheck:
+      checks:
+        - all
+        - -ST1000
+        - -ST1003
+        - -ST1020
+        - -ST1021
+        - -ST1022
+        - -ST1023
+        - -QF1001
+        - -QF1002
+        - -QF1003
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters:
+          - gosec
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/aenix-io/aefin

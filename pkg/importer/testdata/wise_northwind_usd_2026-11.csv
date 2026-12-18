@@ -1,0 +1,13 @@
+TransferWise ID,Date,Amount,Currency,Description,Payment Reference,Running Balance,Exchange From,Exchange To,Exchange Rate,Exchange To Amount,Payer Name,Payee Name,Payee Account Number,Merchant,Card Last Four Digits,Card Holder Full Name,Attachment,Note,Total fees
+CARD-2202077,28-11-2026,-15.99,USD,Card transaction of 13.90 EUR issued by Fourth Coffee Berlin,,44182.93,USD,EUR,0.8693,13.90,,,,Fourth Coffee Berlin,4321,Jane Doe,,,0.00
+TRANSFER-1480012025,24-11-2026,3600.00,USD,Received money from Tailspin Toys Inc with reference TT-2026-118,TT-2026-118,44198.92,,,,,Tailspin Toys Inc,,,,,,,,0.00
+TRANSFER-1480012020,20-11-2026,-2502.06,USD,Sent money to Northwind s.r.o.,Intercompany loan,40598.92,,,,,,Northwind s.r.o.,CZ7155000000001234567890,,,,,,2.06
+CARD-2202030,17-11-2026,-312.75,USD,Card transaction of 312.75 USD issued by Amazon Web Services,,43100.98,,,,,,,,Amazon Web Services,4321,Jane Doe,,,0.00
+CARD-2202011,14-11-2026,-48.00,USD,Card transaction of 48.00 USD issued by Slack,,43413.73,,,,,,,,Slack,4321,Jane Doe,,,0.00
+TRANSFER-1480012011,12-11-2026,12500.00,USD,Received money from Adventure Works LLC with reference AW-2026-311,AW-2026-311,43461.73,,,,,Adventure Works LLC,,,,,,,,0.00
+TRANSFER-1480012010,10-11-2026,-4200.00,USD,Sent money to Litware Inc.,LW-2026-11,30961.73,,,,,,Litware Inc.,123456789,,,,,,0.00
+BALANCE-310001,06-11-2026,-1003.50,USD,"Converted 1,000.00 USD to 920.00 EUR",,35161.73,USD,EUR,0.92,920.00,,,,,,,,,3.50
+CARD-2201950,05-11-2026,-199.00,USD,Card transaction of 199.00 USD issued by Figma,,36165.23,,,,,,,,Figma,4321,Jane Doe,,,0.00
+CARD-2201933,04-11-2026,-31.65,USD,Card transaction of 25.00 GBP issued by Example Pub London,,36364.23,USD,GBP,0.79,25.00,,,,Example Pub London,4321,Jane Doe,,,0.00
+TRANSFER-1480012002,03-11-2026,-6004.12,USD,Sent money to Fabrikam Consulting s.r.o.,Contractor fee October,36395.88,,,,,,Fabrikam Consulting s.r.o.,CZ7208000000002900123456,,,,,,4.12
+TRANSFER-1480012001,01-11-2026,24000.00,USD,Received money from Example Corp with reference INV-1041,INV-1041,42400.00,,,,,Example Corp,,,,,,,,0.00

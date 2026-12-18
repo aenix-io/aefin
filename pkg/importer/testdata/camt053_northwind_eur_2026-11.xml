@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.08">
+  <BkToCstmrStmt>
+    <GrpHdr><MsgId>NW-EUR-202611</MsgId><CreDtTm>2026-12-01T06:00:00+01:00</CreDtTm></GrpHdr>
+    <Stmt>
+      <Id>5500-1234567890-2026-11</Id><ElctrncSeqNb>11</ElctrncSeqNb>
+      <FrToDt><FrDtTm>2026-11-01T00:00:00+01:00</FrDtTm><ToDtTm>2026-11-30T23:59:59+01:00</ToDtTm></FrToDt>
+      <Acct><Id><IBAN>CZ7155000000001234567890</IBAN></Id><Ccy>EUR</Ccy><Nm>Northwind s.r.o.</Nm><Ownr><Nm>Northwind s.r.o.</Nm></Ownr></Acct>
+      <Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">25000.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2026-11-01</Dt></Dt></Bal>
+      <Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy="EUR">43710.11</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2026-11-30</Dt></Dt></Bal>
+      <Ntry>
+        <NtryRef>1</NtryRef><Amt Ccy="EUR">12100.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-02</Dt></BookgDt><ValDt><Dt>2026-11-02</Dt></ValDt><AcctSvcrRef>5500261102000001</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261102000001</AcctSvcrRef><EndToEndId>INV-2026-0141</EndToEndId></Refs>
+          <Amt Ccy="EUR">12100.00</Amt><CdtDbtInd>CRDT</CdtDbtInd>
+          <RltdPties><Dbtr><Pty><Nm>Example GmbH</Nm></Pty></Dbtr>
+            <DbtrAcct><Id><IBAN>DE89370400440532013000</IBAN></Id></DbtrAcct>
+          </RltdPties>
+          <RmtInf><Ustrd>Invoice 2026-0141</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>2</NtryRef><Amt Ccy="EUR">1250.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-03</Dt></BookgDt><ValDt><Dt>2026-11-03</Dt></ValDt><AcctSvcrRef>5500261103000002</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261103000002</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+          <Amt Ccy="EUR">1250.00</Amt><CdtDbtInd>DBIT</CdtDbtInd>
+          <RltdPties><Cdtr><Pty><Nm>Contoso Hosting B.V.</Nm></Pty></Cdtr>
+            <CdtrAcct><Id><IBAN>NL91ABNA0417164300</IBAN></Id></CdtrAcct>
+          </RltdPties>
+          <RmtInf><Ustrd>Order 88231 dedicated servers</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>3</NtryRef><Amt Ccy="EUR">89.99</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-04</Dt></BookgDt><ValDt><Dt>2026-11-03</Dt></ValDt><AcctSvcrRef>5500261104000003</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261104000003</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+          <Amt Ccy="EUR">89.99</Amt><CdtDbtInd>DBIT</CdtDbtInd>
+          <AmtDtls><InstdAmt><Amt Ccy="USD">104.50</Amt><CcyXchg><SrcCcy>USD</SrcCcy><TrgtCcy>EUR</TrgtCcy><XchgRate>1.1612</XchgRate></CcyXchg></InstdAmt></AmtDtls>
+          <RltdPties><Cdtr><Pty><Nm>GITHUB INC</Nm></Pty></Cdtr>
+          </RltdPties>
+          <RmtInf><Ustrd>Card payment GITHUB INC SAN FRANCISCO</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>4</NtryRef><Amt Ccy="EUR">4800.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-05</Dt></BookgDt><ValDt><Dt>2026-11-05</Dt></ValDt><AcctSvcrRef>5500261105000004</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261105000004</AcctSvcrRef><EndToEndId>/VS20261105/KS0308</EndToEndId></Refs>
+          <Amt Ccy="EUR">4800.00</Amt><CdtDbtInd>DBIT</CdtDbtInd>
+          <RltdPties><Cdtr><Pty><Nm>Fabrikam Consulting s.r.o.</Nm></Pty></Cdtr>
+            <CdtrAcct><Id><IBAN>CZ7208000000002900123456</IBAN></Id></CdtrAcct>
+          </RltdPties>
+          <RmtInf><Ustrd>Contractor fee October</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>5</NtryRef><Amt Ccy="EUR">3630.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-06</Dt></BookgDt><ValDt><Dt>2026-11-06</Dt></ValDt><AcctSvcrRef>5500261106000005</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261106000005</AcctSvcrRef><EndToEndId>TT-PO-7781</EndToEndId></Refs>
+          <Amt Ccy="EUR">3630.00</Amt><CdtDbtInd>CRDT</CdtDbtInd>
+          <RltdPties><Dbtr><Pty><Nm>Tailspin Toys Ltd</Nm></Pty></Dbtr>
+            <DbtrAcct><Id><IBAN>GB29NWBK60161331926819</IBAN></Id></DbtrAcct>
+          </RltdPties>
+          <RmtInf><Ustrd>Payment for invoice 2026-0138</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>6</NtryRef><Amt Ccy="EUR">15.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-09</Dt></BookgDt><ValDt><Dt>2026-11-09</Dt></ValDt><AcctSvcrRef>5500261109000006</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261109000006</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+          <Amt Ccy="EUR">15.00</Amt><CdtDbtInd>DBIT</CdtDbtInd>
+          <RmtInf><Ustrd>Account maintenance fee</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>7</NtryRef><Amt Ccy="EUR">2000.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-10</Dt></BookgDt><ValDt><Dt>2026-11-10</Dt></ValDt><AcctSvcrRef>5500261110000007</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261110000007</AcctSvcrRef><EndToEndId>OWN-2026-11-10</EndToEndId></Refs>
+          <Amt Ccy="EUR">2000.00</Amt><CdtDbtInd>DBIT</CdtDbtInd>
+          <RltdPties><Cdtr><Pty><Nm>Northwind s.r.o.</Nm></Pty></Cdtr>
+            <CdtrAcct><Id><IBAN>CZ1120100000002801234567</IBAN></Id></CdtrAcct>
+          </RltdPties>
+          <RmtInf><Ustrd>Transfer to CZK account</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>8</NtryRef><Amt Ccy="EUR">7260.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-12</Dt></BookgDt><ValDt><Dt>2026-11-13</Dt></ValDt><AcctSvcrRef>5500261112000008</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261112000008</AcctSvcrRef><EndToEndId>AW-88123</EndToEndId></Refs>
+          <Amt Ccy="EUR">7260.00</Amt><CdtDbtInd>CRDT</CdtDbtInd>
+          <RltdPties><Dbtr><Pty><Nm>Adventure Works AG</Nm></Pty></Dbtr>
+            <DbtrAcct><Id><IBAN>CH5900762000012345670</IBAN></Id></DbtrAcct>
+          </RltdPties>
+          <RmtInf><Ustrd>Invoice 2026-0143</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>9</NtryRef><Amt Ccy="EUR">312.40</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-16</Dt></BookgDt><ValDt><Dt>2026-11-14</Dt></ValDt><AcctSvcrRef>5500261116000009</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261116000009</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+          <Amt Ccy="EUR">312.40</Amt><CdtDbtInd>DBIT</CdtDbtInd>
+          <AmtDtls><InstdAmt><Amt Ccy="USD">362.00</Amt><CcyXchg><SrcCcy>USD</SrcCcy><TrgtCcy>EUR</TrgtCcy><XchgRate>1.1588</XchgRate></CcyXchg></InstdAmt></AmtDtls>
+          <RltdPties><Cdtr><Pty><Nm>AMAZON WEB SERVICES</Nm></Pty></Cdtr>
+          </RltdPties>
+          <RmtInf><Ustrd>Card payment AWS EMEA</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>10</NtryRef><Amt Ccy="EUR">620.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-18</Dt></BookgDt><ValDt><Dt>2026-11-18</Dt></ValDt><AcctSvcrRef>5500261118000010</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261118000010</AcctSvcrRef><EndToEndId>LW-2026-11</EndToEndId></Refs>
+          <Amt Ccy="EUR">620.00</Amt><CdtDbtInd>DBIT</CdtDbtInd>
+          <RltdPties><Cdtr><Pty><Nm>Litware Inc.</Nm></Pty></Cdtr>
+            <CdtrAcct><Id><Othr><Id>123456789</Id></Othr></Id></CdtrAcct>
+          </RltdPties>
+          <RmtInf><Ustrd>Consulting hours</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>11</NtryRef><Amt Ccy="EUR">950.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-20</Dt></BookgDt><ValDt><Dt>2026-11-20</Dt></ValDt><AcctSvcrRef>5500261120000011</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261120000011</AcctSvcrRef><EndToEndId>WWI-5521</EndToEndId></Refs>
+          <Amt Ccy="EUR">950.00</Amt><CdtDbtInd>CRDT</CdtDbtInd>
+          <RltdPties><Dbtr><Pty><Nm>Wide World Importers</Nm></Pty></Dbtr>
+            <DbtrAcct><Id><IBAN>DE89370400440532013000</IBAN></Id></DbtrAcct>
+          </RltdPties>
+          <RmtInf><Ustrd>Support plan November</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>12</NtryRef><Amt Ccy="EUR">1100.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-24</Dt></BookgDt><ValDt><Dt>2026-11-24</Dt></ValDt><AcctSvcrRef>5500261124000012</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261124000012</AcctSvcrRef><EndToEndId>/VS2026112/SS77</EndToEndId></Refs>
+          <Amt Ccy="EUR">1100.00</Amt><CdtDbtInd>DBIT</CdtDbtInd>
+          <RltdPties><Cdtr><Pty><Nm>Coho Winery s.r.o.</Nm></Pty></Cdtr>
+            <CdtrAcct><Id><IBAN>CZ7208000000002900123456</IBAN></Id></CdtrAcct>
+          </RltdPties>
+          <RmtInf><Ustrd>Team event</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>13</NtryRef><Amt Ccy="EUR">5000.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-27</Dt></BookgDt><ValDt><Dt>2026-11-27</Dt></ValDt><AcctSvcrRef>5500261127000013</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261127000013</AcctSvcrRef><EndToEndId>INV-2026-0150</EndToEndId></Refs>
+          <Amt Ccy="EUR">5000.00</Amt><CdtDbtInd>CRDT</CdtDbtInd>
+          <RltdPties><Dbtr><Pty><Nm>Example GmbH</Nm></Pty></Dbtr>
+            <DbtrAcct><Id><IBAN>DE89370400440532013000</IBAN></Id></DbtrAcct>
+          </RltdPties>
+          <RmtInf><Ustrd>Invoice 2026-0150</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <NtryRef>14</NtryRef><Amt Ccy="EUR">42.50</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-11-30</Dt></BookgDt><ValDt><Dt>2026-11-30</Dt></ValDt><AcctSvcrRef>5500261130000014</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><AcctSvcrRef>5500261130000014</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+          <Amt Ccy="EUR">42.50</Amt><CdtDbtInd>DBIT</CdtDbtInd>
+          <RltdPties><Cdtr><Pty><Nm>Fourth Coffee</Nm></Pty></Cdtr>
+          </RltdPties>
+          <RmtInf><Ustrd>Card payment Fourth Coffee Praha</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

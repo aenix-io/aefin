@@ -1,0 +1,5 @@
+web/node_modules
+web/vendor/aemarket/web/node_modules
+web/dist
+data
+**/.git

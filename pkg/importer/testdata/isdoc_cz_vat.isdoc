@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="http://isdoc.cz/namespace/2013" version="6.0.1">
+  <DocumentType>1</DocumentType>
+  <ID>FV-2026-0310</ID>
+  <UUID>0A0B0C0D-1111-2222-3333-444455556666</UUID>
+  <IssueDate>2026-11-03</IssueDate>
+  <TaxPointDate>2026-11-01</TaxPointDate>
+  <VATApplicable>true</VATApplicable>
+  <LocalCurrencyCode>CZK</LocalCurrencyCode>
+  <CurrRate>1</CurrRate>
+  <RefCurrRate>1</RefCurrRate>
+  <AccountingSupplierParty><Party>
+    <PartyIdentification><ID>87654321</ID></PartyIdentification>
+    <PartyName><Name>Kancelář Vinohrady s.r.o.</Name></PartyName>
+    <PostalAddress><Country><IdentificationCode>CZ</IdentificationCode></Country></PostalAddress>
+    <PartyTaxScheme><CompanyID>CZ87654321</CompanyID><TaxScheme>VAT</TaxScheme></PartyTaxScheme>
+  </Party></AccountingSupplierParty>
+  <AccountingCustomerParty><Party>
+    <PartyIdentification><ID>12345678</ID></PartyIdentification>
+    <PartyName><Name>Northwind s.r.o.</Name></PartyName>
+    <PostalAddress><Country><IdentificationCode>CZ</IdentificationCode></Country></PostalAddress>
+    <PartyTaxScheme><CompanyID>CZ12345678</CompanyID><TaxScheme>VAT</TaxScheme></PartyTaxScheme>
+  </Party></AccountingCustomerParty>
+  <InvoiceLines>
+    <InvoiceLine><ID>1</ID><LineExtensionAmount>10000.00</LineExtensionAmount><LineExtensionAmountTaxInclusive>12100.00</LineExtensionAmountTaxInclusive><LineExtensionTaxAmount>2100.00</LineExtensionTaxAmount><ClassifiedTaxCategory><Percent>21</Percent><VATCalculationMethod>0</VATCalculationMethod></ClassifiedTaxCategory><Item><Description>Nájem kanceláře, listopad 2026</Description></Item></InvoiceLine>
+    <InvoiceLine><ID>2</ID><LineExtensionAmount>1000.00</LineExtensionAmount><LineExtensionAmountTaxInclusive>1120.00</LineExtensionAmountTaxInclusive><LineExtensionTaxAmount>120.00</LineExtensionTaxAmount><ClassifiedTaxCategory><Percent>12</Percent><VATCalculationMethod>0</VATCalculationMethod></ClassifiedTaxCategory><Item><Description>Úklid</Description></Item></InvoiceLine>
+  </InvoiceLines>
+  <TaxTotal><TaxAmount>2220.00</TaxAmount></TaxTotal>
+  <LegalMonetaryTotal><TaxExclusiveAmount>11000.00</TaxExclusiveAmount><TaxInclusiveAmount>13220.00</TaxInclusiveAmount><PayableAmount>13220.00</PayableAmount></LegalMonetaryTotal>
+  <PaymentMeans><Payment><PaidAmount>13220.00</PaidAmount><PaymentMeansCode>42</PaymentMeansCode><Details><PaymentDueDate>2026-11-17</PaymentDueDate><ID>1100223344</ID><BankCode>0100</BankCode><VariableSymbol>0020260310</VariableSymbol><ConstantSymbol>0308</ConstantSymbol></Details></Payment></PaymentMeans>
+</Invoice>

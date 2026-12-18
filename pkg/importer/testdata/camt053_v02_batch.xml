@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <BkToCstmrStmt>
+    <GrpHdr><MsgId>CZ-0800-20261130</MsgId><CreDtTm>2026-12-01T05:00:00</CreDtTm></GrpHdr>
+    <Stmt>
+      <Id>0800-2900123456-0011</Id>
+      <ElctrncSeqNb>11</ElctrncSeqNb>
+      <Acct><Id><Othr><Id>2900123456</Id></Othr></Id><Ccy>CZK</Ccy><Nm>Fabrikam Consulting s.r.o.</Nm></Acct>
+      <Bal><Tp><CdOrPrtry><Cd>PRCD</Cd></CdOrPrtry></Tp><Amt Ccy="CZK">1500.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><Dt><Dt>2026-10-31</Dt></Dt></Bal>
+      <Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy="CZK">27300.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>2026-11-30</Dt></Dt></Bal>
+      <Ntry>
+        <Amt Ccy="CZK">30000.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><DtTm>2026-11-05T10:15:00</DtTm></BookgDt><ValDt><Dt>2026-11-05</Dt></ValDt>
+        <AcctSvcrRef>8800001</AcctSvcrRef>
+        <NtryDtls><TxDtls>
+          <Refs><EndToEndId>/VS20261105/SS/KS0308</EndToEndId></Refs>
+          <RltdPties><Dbtr><Nm>Northwind s.r.o.</Nm></Dbtr><DbtrAcct><Id><Othr><Id>1234567890</Id></Othr></Id></DbtrAcct></RltdPties>
+          <RltdAgts><DbtrAgt><FinInstnId><ClrSysMmbId><MmbId>5500</MmbId></ClrSysMmbId></FinInstnId></DbtrAgt></RltdAgts>
+          <RmtInf><Ustrd>Contractor fee October</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="CZK">1000.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-11-10</Dt></BookgDt><ValDt><Dt>2026-11-10</Dt></ValDt>
+        <AcctSvcrRef>8800002</AcctSvcrRef>
+        <NtryDtls>
+          <Btch><NbOfTxs>2</NbOfTxs></Btch>
+          <TxDtls>
+            <Refs><AcctSvcrRef>8800002-1</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="CZK">600.00</Amt><CdtDbtInd>DBIT</CdtDbtInd>
+            <RltdPties><Cdtr><Nm>Vodafone Czech Republic a.s.</Nm></Cdtr><CdtrAcct><Id><IBAN>CZ65 0800 0000 1920 0014 5399</IBAN></Id></CdtrAcct></RltdPties>
+            <RmtInf><Strd><CdtrRefInf><Ref>7700112233</Ref></CdtrRefInf></Strd></RmtInf>
+          </TxDtls>
+          <TxDtls>
+            <Refs><AcctSvcrRef>8800002-2</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="CZK">400.00</Amt><CdtDbtInd>DBIT</CdtDbtInd>
+            <RltdPties><Cdtr><Nm>PRE a.s.</Nm></Cdtr></RltdPties>
+            <RmtInf><Ustrd>VS: 5500998877 KS 0308 elektrina</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="CZK">200.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-11-12</Dt></BookgDt>
+        <AcctSvcrRef>8800003</AcctSvcrRef>
+        <NtryDtls>
+          <TxDtls><Amt Ccy="CZK">150.00</Amt><RmtInf><Ustrd>part one</Ustrd></RmtInf></TxDtls>
+          <TxDtls><Amt Ccy="CZK">20.00</Amt><RmtInf><Ustrd>part two</Ustrd></RmtInf></TxDtls>
+        </NtryDtls>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="CZK">999.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>PDNG</Sts>
+        <BookgDt><Dt>2026-11-30</Dt></BookgDt>
+        <AcctSvcrRef>8800004</AcctSvcrRef>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>
