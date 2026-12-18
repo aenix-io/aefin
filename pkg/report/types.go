@@ -89,6 +89,9 @@ type Row struct {
 type Cell struct {
 	T string   `json:"t,omitempty"`
 	N *fin.Dec `json:"n,omitempty"`
+	// Drill is the transactions query behind this one number, when it
+	// differs from the row's (a fact cell of plan and fact).
+	Drill string `json:"drill,omitempty"`
 }
 
 // Series is a chart series over X labels (months, weeks).
