@@ -1,0 +1,5 @@
+Buchungstag;Wertstellung;Betrag;Währung;Empfänger;IBAN;Verwendungszweck
+03.11.2026;03.11.2026;-1.250,00;EUR;Contoso Hosting B.V.;NL91ABNA0417164300;Rechnung 88231
+05.11.2026;06.11.2026;12.100,00;EUR;Example GmbH;DE89370400440532013000;Rechnung 2026-0141
+14.11.2026;14.11.2026;-89,90;EUR;Fourth Coffee GmbH;;Kartenzahlung
+28.11.2026;28.11.2026;-4,50;EUR;;;Kontoführung

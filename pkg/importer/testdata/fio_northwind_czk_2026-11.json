@@ -1,0 +1,1152 @@
+{
+ "accountStatement": {
+  "info": {
+   "accountId": "2801234567",
+   "bankId": "2010",
+   "currency": "CZK",
+   "iban": "CZ1120100000002801234567",
+   "bic": "FIOBCZPPXXX",
+   "openingBalance": 184250.5,
+   "closingBalance": 161220.27,
+   "dateStart": "2026-11-01+0100",
+   "dateEnd": "2026-11-30+0100",
+   "yearList": null,
+   "idList": null,
+   "idFrom": 30011500101,
+   "idTo": 30011500116,
+   "idLastDownload": null
+  },
+  "transactionList": {
+   "transaction": [
+    {
+     "column22": {
+      "value": 30011500101,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-02+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": 60500.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "2900123456",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "Contoso CZ s.r.o.",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "0800",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column12": null,
+     "column4": {
+      "value": "0308",
+      "name": "KS",
+      "id": 4
+     },
+     "column5": {
+      "value": "20260141",
+      "name": "VS",
+      "id": 5
+     },
+     "column6": null,
+     "column7": {
+      "value": "Faktura 20260141",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": {
+      "value": "Faktura 20260141",
+      "name": "Zpráva pro příjemce",
+      "id": 16
+     },
+     "column8": {
+      "value": "Bezhotovostní příjem",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Faktura 20260141",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500101,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500102,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-03+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -12100.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "1100223344",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "Kancelare Vinohrady",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "0100",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column12": null,
+     "column4": {
+      "value": "0308",
+      "name": "KS",
+      "id": 4
+     },
+     "column5": {
+      "value": "2611",
+      "name": "VS",
+      "id": 5
+     },
+     "column6": null,
+     "column7": {
+      "value": "Najem listopad",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": null,
+     "column8": {
+      "value": "Bezhotovostní platba",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Najem listopad",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500102,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500103,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-04+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -1138.5,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": null,
+     "column10": {
+      "value": "Fourth Coffee Brno",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": null,
+     "column12": null,
+     "column4": null,
+     "column5": null,
+     "column6": null,
+     "column7": {
+      "value": "Nákup: Fourth Coffee, Brno",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": null,
+     "column8": {
+      "value": "Platba kartou",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": {
+      "value": "45.00 EUR",
+      "name": "Upřesnění",
+      "id": 18
+     },
+     "column25": {
+      "value": "Nákup: Fourth Coffee, Brno",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500103,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500104,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-05+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -48000.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "19-2000145399",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "Financni urad",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "0710",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column12": null,
+     "column4": {
+      "value": "1148",
+      "name": "KS",
+      "id": 4
+     },
+     "column5": {
+      "value": "5021234567",
+      "name": "VS",
+      "id": 5
+     },
+     "column6": null,
+     "column7": {
+      "value": "DPH 10/2026",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": null,
+     "column8": {
+      "value": "Bezhotovostní platba",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "DPH 10/2026",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500104,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500105,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-06+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": 24200.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "5566778899",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "Tailspin CZ a.s.",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "2700",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column12": null,
+     "column4": null,
+     "column5": {
+      "value": "20260139",
+      "name": "VS",
+      "id": 5
+     },
+     "column6": null,
+     "column7": {
+      "value": "Faktura 20260139",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": {
+      "value": "Faktura 20260139",
+      "name": "Zpráva pro příjemce",
+      "id": 16
+     },
+     "column8": {
+      "value": "Bezhotovostní příjem",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Faktura 20260139",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500105,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500106,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-10+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": 49800.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "1234567890",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "Northwind s.r.o.",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "5500",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column12": null,
+     "column4": null,
+     "column5": null,
+     "column6": null,
+     "column7": {
+      "value": "Prevod z EUR uctu",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": {
+      "value": "Prevod z EUR uctu",
+      "name": "Zpráva pro příjemce",
+      "id": 16
+     },
+     "column8": {
+      "value": "Bezhotovostní příjem",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Prevod z EUR uctu",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500106,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500107,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-11+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -55000.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "3344556677",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "Jan Novak",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "0300",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column12": null,
+     "column4": null,
+     "column5": null,
+     "column6": null,
+     "column7": {
+      "value": "Mzda 10/2026",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": null,
+     "column8": {
+      "value": "Bezhotovostní platba",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Mzda 10/2026",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500107,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500108,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-11+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -48500.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "7788990011",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "Petra Svobodova",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "0600",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column12": null,
+     "column4": null,
+     "column5": null,
+     "column6": null,
+     "column7": {
+      "value": "Mzda 10/2026",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": null,
+     "column8": {
+      "value": "Bezhotovostní platba",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Mzda 10/2026",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500108,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500109,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-13+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -2420.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "2233445566",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "Litware CZ s.r.o.",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "2010",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column12": null,
+     "column4": null,
+     "column5": {
+      "value": "202611013",
+      "name": "VS",
+      "id": 5
+     },
+     "column6": null,
+     "column7": {
+      "value": "Licence listopad",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": null,
+     "column8": {
+      "value": "Bezhotovostní platba",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Licence listopad",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500109,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500110,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-16+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -15800.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "8899001122",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "OSSZ Praha",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "0800",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column12": null,
+     "column4": null,
+     "column5": {
+      "value": "6011223344",
+      "name": "VS",
+      "id": 5
+     },
+     "column6": null,
+     "column7": {
+      "value": "Socialni pojisteni",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": null,
+     "column8": {
+      "value": "Bezhotovostní platba",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Socialni pojisteni",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500110,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500111,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-16+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -7110.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "4455667788",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "VZP CR",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "0300",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column12": null,
+     "column4": null,
+     "column5": {
+      "value": "6011223344",
+      "name": "VS",
+      "id": 5
+     },
+     "column6": null,
+     "column7": {
+      "value": "Zdravotni pojisteni",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": null,
+     "column8": {
+      "value": "Bezhotovostní platba",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Zdravotni pojisteni",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500111,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500112,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-20+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": 36300.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "9900112233",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "Coho Winery s.r.o.",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "6100",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column12": null,
+     "column4": {
+      "value": "0308",
+      "name": "KS",
+      "id": 4
+     },
+     "column5": {
+      "value": "20260145",
+      "name": "VS",
+      "id": 5
+     },
+     "column6": null,
+     "column7": null,
+     "column16": null,
+     "column8": {
+      "value": "Bezhotovostní příjem",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": null,
+     "column26": null,
+     "column17": {
+      "value": 30012500112,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500113,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-23+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -649.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": null,
+     "column10": {
+      "value": "Vodafone CZ",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": null,
+     "column12": null,
+     "column4": null,
+     "column5": null,
+     "column6": null,
+     "column7": {
+      "value": "Nákup: Vodafone, Praha",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": null,
+     "column8": {
+      "value": "Platba kartou",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Nákup: Vodafone, Praha",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500113,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500114,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-25+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -3025.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "6677889900",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "Wide World CZ",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "0100",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column12": null,
+     "column4": null,
+     "column5": {
+      "value": "261125",
+      "name": "VS",
+      "id": 5
+     },
+     "column6": {
+      "value": "4455",
+      "name": "SS",
+      "id": 6
+     },
+     "column7": {
+      "value": "Servis",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": null,
+     "column8": {
+      "value": "Bezhotovostní platba",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Servis",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500114,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500115,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-30+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -89.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": null,
+     "column10": null,
+     "column3": null,
+     "column12": null,
+     "column4": null,
+     "column5": null,
+     "column6": null,
+     "column7": {
+      "value": "Poplatek za vedeni uctu",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": null,
+     "column8": {
+      "value": "Poplatek",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Poplatek za vedeni uctu",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500115,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    },
+    {
+     "column22": {
+      "value": 30011500116,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-30+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": 1.27,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": null,
+     "column10": null,
+     "column3": null,
+     "column12": null,
+     "column4": null,
+     "column5": null,
+     "column6": null,
+     "column7": {
+      "value": "Úrok",
+      "name": "Uživatelská identifikace",
+      "id": 7
+     },
+     "column16": null,
+     "column8": {
+      "value": "Připsaný úrok",
+      "name": "Typ",
+      "id": 8
+     },
+     "column9": {
+      "value": "Northwind",
+      "name": "Provedl",
+      "id": 9
+     },
+     "column18": null,
+     "column25": {
+      "value": "Úrok",
+      "name": "Komentář",
+      "id": 25
+     },
+     "column26": null,
+     "column17": {
+      "value": 30012500116,
+      "name": "ID pokynu",
+      "id": 17
+     }
+    }
+   ]
+  }
+ }
+}
