@@ -97,7 +97,7 @@ const (
 	FormatCSV     = "csv" // generic CSV with a column mapping
 	FormatPDF     = "pdf" // rows extracted by Claude over MCP
 	FormatManual  = "manual"
-	FormatISDOC   = "isdoc" // Czech e-invoice XML
+	FormatISDOC   = "isdoc" // an ISDOC invoice (XML, .isdocx, or embedded in a PDF)
 )
 
 // Import statuses.
