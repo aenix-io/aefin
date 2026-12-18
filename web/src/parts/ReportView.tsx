@@ -14,7 +14,7 @@ import { drillHref } from "../routes";
 import { useFin } from "../store";
 import type { Report, Table } from "../types";
 import { FinKpi } from "./Kpi";
-import { cellText, chartGroups, indent, negativeCell, numeric, rowClass, xLabel } from "./report";
+import { cellText, chartGroups, rowCurrency, indent, negativeCell, numeric, rowClass, xLabel } from "./report";
 import { SignedChart } from "./SignedChart";
 
 export interface ReportViewProps {
@@ -66,7 +66,8 @@ export function KpiRow({ report, ids }: { report: Report; ids?: string[] }) {
 }
 
 export function ReportCharts({ report, height = 200 }: { report: Report; height?: number }) {
-  const groups = chartGroups(report);
+  // a chart of zeros says nothing; the tables say it better
+  const groups = chartGroups(report).filter((g) => g.series.some((s) => s.points.some((p) => toNumber(p.y) !== 0)));
   const cur = report.currency || "USD";
   const fmt = (v: number) => moneyShort(v, cur);
   const exact = (v: number) => money(String(v), cur);
@@ -143,7 +144,7 @@ export function ReportTable({ table, currency, onDrill, csv, extra = [] }: { tab
                 <tr key={r.key} className={rowClass(r)} tabIndex={r.drill ? 0 : undefined} onClick={r.drill ? () => onDrill(r.drill as string) : undefined} onKeyDown={onKey(r.drill)} title={r.drill ? "Show the transactions" : undefined}>
                   {cols.map((c, i) => {
                     const cell = r.cells[c.key];
-                    const text = cellText(cell, c, currency);
+                    const text = cellText(cell, c, rowCurrency(r, c, currency));
                     if (i === 0) {
                       return (
                         <th key={c.key} scope="row" className="fin-sticky" style={{ paddingLeft: indent(r) }}>

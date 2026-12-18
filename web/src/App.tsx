@@ -3,7 +3,7 @@
 // the account menu, the command palette's record search, and the router
 // (the URL is the state).
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 
 import { AccountMenu, AppProviders, AppShell, ErrorState, Icon, Menu, Skeleton, useCommands, useLeaveGuard, useRemoteRecords, type Command, type IconName, type MenuItem, type ShellSection, type ThemeChoice } from "@kit";
 import { applyAppearance, persistAppearance, readAppearance } from "@kit-src/theme";
@@ -349,7 +349,9 @@ function Shell() {
       banner={fin.offline ? <div className="fin-offline" role="status">Not connected. Check the connection; changes you make now will fail until it is back.</div> : undefined}
       mainId="fin-main"
     >
-      <Screen route={route} />
+      <ScreenBoundary key={`${route.tab}/${route.id ?? ""}`}>
+        <Screen route={route} />
+      </ScreenBoundary>
     </AppShell>
   );
 }
@@ -384,6 +386,28 @@ export const REPORT_NAV: [string, string][] = [
   ["intercompany", "Intercompany"],
   ["accountant", "Accountant export"],
 ];
+
+/** ScreenBoundary: a screen that fails while drawing shows the error with
+ *  Retry instead of a blank page; the shell stays usable. */
+class ScreenBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error(error, info.componentStack);
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="fin-page">
+          <ErrorState text="This screen stopped on an error. Retry, and if it happens again, send the details to the person who runs aefin." details={this.state.error.message} onRetry={() => this.setState({ error: null })} />
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function Screen({ route }: { route: Route }): ReactNode {
   const fin = useFin();

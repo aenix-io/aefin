@@ -81,7 +81,19 @@ function Strip({ entity }: { entity: string }) {
                       <button type="button" className={`fin-month fin-month-${st}`} aria-label={`${monthName(m)}: ${note}`} onClick={() => navigate(`/close/${encodeURIComponent(entity)}/${m}`)}>
                         <span className="fin-month-name">{monthName(m, "short")}</span>
                         <span className="fin-month-mark" aria-hidden="true">
-                          {st === "closed" ? <Icon name="lock" size={12} /> : st === "ready" ? <Icon name="check" size={12} /> : st === "blocked" ? (r?.status.unconfirmed ?? "!") : ""}
+                          {st === "closed" ? (
+                            <>
+                              <Icon name="lock" size={12} /> Closed
+                            </>
+                          ) : st === "ready" ? (
+                            <>
+                              <Icon name="check" size={12} /> Ready
+                            </>
+                          ) : st === "blocked" ? (
+                            r?.status.unconfirmed ? `${r.status.unconfirmed} to confirm` : "Not ready"
+                          ) : (
+                            "In progress"
+                          )}
                         </span>
                       </button>
                     </Tooltip>
@@ -120,6 +132,24 @@ function MonthView({ entity, month }: { entity: string; month: string }) {
   );
 }
 
+/** groupProblems: lines still to confirm become one check with their
+ *  count (they are all handled in Review); other problems stay one by one. */
+export function groupProblems(ps: readonly CloseProblem[]): CloseProblem[] {
+  const open = ps.filter((p) => p.kind === "unconfirmed");
+  const rest = ps.filter((p) => p.kind !== "unconfirmed");
+  if (open.length <= 1) return [...ps];
+  const accounts = new Set(open.map((p) => p.account).filter(Boolean));
+  return [
+    {
+      kind: "unconfirmed",
+      account: accounts.size === 1 ? open[0].account : undefined,
+      detail: `${plural(open.length, "line")} of this month ${open.length === 1 ? "is" : "are"} not confirmed yet.`,
+      blocking: open.some((p) => p.blocking),
+    },
+    ...rest,
+  ];
+}
+
 function ProblemLine({ p, entity, month }: { p: CloseProblem; entity: string; month: string }) {
   const { look, navigate } = useFin();
   const go = () => {
@@ -134,8 +164,10 @@ function ProblemLine({ p, entity, month }: { p: CloseProblem; entity: string; mo
       <Icon name={p.blocking ? "x" : "alert"} size={14} />
       <span>
         <strong>{PROBLEM_LABEL[p.kind] ?? p.kind}</strong>
-        {p.account && <span className="ui-faint"> · {look.accountName(p.account)}</span>}
-        <span className="fin-check-detail">{p.detail}</span>
+        <span className="fin-check-detail">
+          {p.account && p.kind !== "unconfirmed" && !p.detail.startsWith(look.accountName(p.account)) ? `${look.accountName(p.account)}: ` : ""}
+          {p.detail}
+        </span>
       </span>
       {action && (
         <button type="button" className="ui-btn ui-btn-small" onClick={go}>
@@ -197,7 +229,7 @@ function MonthBody({ status, close, reload }: { status: CloseStatus; close?: Clo
         ) : shown.ready ? (
           <Badge tone="success">Ready to close</Badge>
         ) : (
-          <Badge tone="warning">{plural(blocking.length, "problem")} before the close</Badge>
+          <Badge tone="warning">{plural(groupProblems(blocking).length, "problem")} before the close</Badge>
         )}
         <span className="ui-toolbar-gap" />
         {canAdmin && !closed && (
@@ -218,10 +250,10 @@ function MonthBody({ status, close, reload }: { status: CloseStatus; close?: Clo
             <p className="ui-faint">Every line is confirmed and every balance matches its statement.</p>
           ) : (
             <ul className="fin-checks">
-              {blocking.map((p, i) => (
+              {groupProblems(blocking).map((p, i) => (
                 <ProblemLine key={`b${i}`} p={p} entity={status.entity} month={status.month} />
               ))}
-              {other.map((p, i) => (
+              {groupProblems(other).map((p, i) => (
                 <ProblemLine key={`o${i}`} p={p} entity={status.entity} month={status.month} />
               ))}
             </ul>

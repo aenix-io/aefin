@@ -81,33 +81,74 @@ export function Reports() {
   const needsEntity = id === "accountant";
   const sid = serverId(id, horizon);
   const load = useLoad(
-    () => (needsEntity && !entity ? Promise.resolve(null) : api.report(sid, { entity: entity || undefined, from, to, basis: id === "pnl" ? basis : undefined, version: version || undefined })),
+    () =>
+      needsEntity && !entity
+        ? Promise.resolve(null)
+        : api.report(sid, {
+            entity: entity || undefined,
+            from,
+            to,
+            basis: id === "pnl" ? basis : undefined,
+            version: version || undefined,
+          }),
     [sid, entity, from, to, basis, version, tick],
   );
   const [update, setUpdate] = useState(false);
-  const params = (t: Table, extra: Record<string, string> = {}) => ({ table: t.id, entity: entity || undefined, from, to, basis: id === "pnl" ? basis : undefined, version: version || undefined, ...extra });
+  const params = (t: Table, extra: Record<string, string> = {}) => ({
+    table: t.id,
+    entity: entity || undefined,
+    from,
+    to,
+    basis: id === "pnl" ? basis : undefined,
+    version: version || undefined,
+    ...extra,
+  });
   const versions = meta.budgets ?? [];
   return (
     <div className="fin-page fin-reports">
       <PageHead title="Reports" />
-      <Tabs label="Report" value={id} onChange={(v) => navigate(href(`/reports/${v}`, { entity: entity || undefined, from: q.from, to: q.to }))} items={REPORTS.map((r) => ({ id: r.id, label: r.label }))} />
+      <Tabs
+        label="Report"
+        value={id}
+        onChange={(v) =>
+          navigate(
+            href(`/reports/${v}`, {
+              entity: entity || undefined,
+              from: q.from,
+              to: q.to,
+            }),
+          )
+        }
+        items={REPORTS.map((r) => ({ id: r.id, label: r.label }))}
+      />
       <div className="fin-filters" role="group" aria-label="Period">
-        <span className="fin-range">
-          <MonthInput label="From month" value={from} onChange={(v) => set({ from: v || undefined })} />
-          <span aria-hidden="true">–</span>
-          <MonthInput label="To month" value={to} onChange={(v) => set({ to: v || undefined })} />
-        </span>
-        <span className="fin-presets">
-          {PRESETS.map((p) => {
-            const r = presetRange(p.id, today);
-            const on = r.from === from && r.to === to;
-            return (
-              <button key={p.id} type="button" className={`ui-btn ui-btn-small${on ? " fin-on" : " ui-btn-ghost"}`} aria-pressed={on} onClick={() => set({ from: r.from, to: r.to })}>
-                {p.label}
-              </button>
-            );
-          })}
-        </span>
+        {/* the forecast runs forward from today; months do not apply */}
+        {id !== "forecast" && (
+          <>
+            <span className="fin-range">
+              <MonthInput label="From month" value={from} onChange={(v) => set({ from: v || undefined })} />
+              <span aria-hidden="true">–</span>
+              <MonthInput label="To month" value={to} onChange={(v) => set({ to: v || undefined })} />
+            </span>
+            <span className="fin-presets">
+              {PRESETS.map((p, i) => {
+                const r = presetRange(p.id, today);
+                // two presets can give the same months (year to date in December
+                // is the last 12 months); the first one shows as chosen
+                const first = PRESETS.findIndex((q) => {
+                  const x = presetRange(q.id, today);
+                  return x.from === from && x.to === to;
+                });
+                const on = first === i;
+                return (
+                  <button key={p.id} type="button" className={`ui-btn ui-btn-small${on ? " fin-on" : " ui-btn-ghost"}`} aria-pressed={on} onClick={() => set({ from: r.from, to: r.to })}>
+                    {p.label}
+                  </button>
+                );
+              })}
+            </span>
+          </>
+        )}
         {id === "pnl" && (
           <Segmented<"cash" | "accrual">
             label="Basis"
@@ -169,7 +210,16 @@ export function Reports() {
               <ReportView
                 report={r}
                 csv={canWrite ? (t) => api.reportCSV(sid, params(t)) : undefined}
-                csvExtra={canWrite && id === "accountant" ? (t) => [{ label: "CSV for Czech accounting software", href: api.reportCSV(sid, params(t, { dialect: "cz" })) }] : undefined}
+                csvExtra={
+                  canWrite && id === "accountant"
+                    ? (t) => [
+                        {
+                          label: "CSV for Czech accounting software",
+                          href: api.reportCSV(sid, params(t, { dialect: "cz" })),
+                        },
+                      ]
+                    : undefined
+                }
               />
             ) : null
           }
@@ -184,15 +234,7 @@ function InvestorUpdate({ month, onClose }: { month: string; onClose: () => void
   const load = useLoad(() => api.investorUpdate(month), [month]);
   return (
     <Modal open onClose={onClose} title={`Investor update for ${monthName(month)}`} width={720} footer={load.data ? <CopyButton text={load.data.markdown} label="Copy the markdown" small={false} /> : undefined}>
-      {load.data ? (
-        <pre className="fin-markdown">{load.data.markdown}</pre>
-      ) : load.error ? (
-        <p className="ui-danger-text">{errorText(load.error)}</p>
-      ) : (
-        <Skeleton shape="text" count={10} />
-      )}
+      {load.data ? <pre className="fin-markdown">{load.data.markdown}</pre> : load.error ? <p className="ui-danger-text">{errorText(load.error)}</p> : <Skeleton shape="text" count={10} />}
     </Modal>
   );
 }
-
-

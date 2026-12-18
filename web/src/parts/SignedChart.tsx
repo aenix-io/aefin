@@ -4,7 +4,7 @@
 // negatives. Same frame, colours, hover and table view as the kit's
 // charts. Candidate for the kit.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { ChartFrame, type Slot } from "@kit-src/charts";
 
@@ -50,22 +50,26 @@ export function signedScale(values: readonly number[], steps = 4): { min: number
   return { min, max, ticks: out };
 }
 
-function useWidth(fallback: number): [React.RefObject<HTMLDivElement | null>, number] {
-  const ref = useRef<HTMLDivElement>(null);
+/** useWidth: the plot's width, measured from the element once it is
+ *  mounted (a callback ref, so a plot drawn after the first render, such as
+ *  when the table view is switched back to the chart, is measured too). */
+function useWidth(fallback: number): [(el: HTMLDivElement | null) => void, number] {
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
   const [w, setW] = useState(fallback);
   useEffect(() => {
-    const el = ref.current;
     if (!el || typeof ResizeObserver === "undefined") {
       return;
     }
+    const first = Math.floor(el.getBoundingClientRect().width);
+    if (first > 0) setW(first);
     const ro = new ResizeObserver(([e]) => {
       const n = Math.floor(e.contentRect.width);
       if (n > 0) setW(n);
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
-  return [ref, w];
+  }, [el]);
+  return [setEl, w];
 }
 
 export function SignedChart({

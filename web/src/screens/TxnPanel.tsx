@@ -156,7 +156,7 @@ function TxnBody({ detail, reload, set, onChanged }: { detail: TxnDetail; reload
       <section className="fin-psec">
         <h3 className="fin-psec-title">
           Split
-          {t.suggestion && t.status !== "confirmed" && (
+          {t.suggestion && t.status !== "confirmed" && t.splits.some((s) => s.category) && (
             <span className="fin-suggest">
               {sourceText(t.suggestion, new Map())} <Badge tone={confidenceTone(t.suggestion.confidence)}>{confidenceText(t.suggestion.confidence)}</Badge>
             </span>

@@ -125,7 +125,8 @@ export function colTotal(cells: Cells, rows: readonly string[], col: number): st
 
 /** subtreeRow: a parent's months as the sums of its leaves. */
 export function sumRows(cells: Cells, rows: readonly string[]): string[] {
-  return Array.from({ length: 12 }, (_, i) => colTotal(cells, rows, i));
+  // a month where no row below has a figure stays empty, as the rows do
+  return Array.from({ length: 12 }, (_, i) => (rows.some((r) => (cells[r]?.[i] ?? "") !== "") ? colTotal(cells, rows, i) : ""));
 }
 
 /** toCSV: the grid as the import format (category id, then 12 months). */

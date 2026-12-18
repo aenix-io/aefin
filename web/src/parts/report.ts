@@ -33,6 +33,17 @@ export function cellText(cell: Cell | undefined, col: Column, currency: string):
   }
 }
 
+/** rowCurrency: the currency of one money cell. A column without its own
+ *  currency that holds amounts in each entity's currency ("local", or a
+ *  label naming the entity currency) takes the row's currency cell; others
+ *  take the column's or the report's. */
+export function rowCurrency(row: Row, col: Column, currency: string): string {
+  if (col.currency) return col.currency;
+  const own = row.cells.currency?.t;
+  if (own && (col.key === "local" || /entity currency|local/i.test(col.label))) return own;
+  return currency;
+}
+
 /** numeric: the column is aligned right. */
 export function numeric(col: Column): boolean {
   return col.kind === "money" || col.kind === "pct" || col.kind === "int" || col.kind === "months";
@@ -101,6 +112,11 @@ export function xLabel(x: string, all: readonly string[]): string {
   }
   if (/^\d{4}-\d{2}-\d{2}$/.test(x)) {
     return day(x, x);
+  }
+  // forecast weeks come as "Week 3 (2027-01-01)": the date alone is shorter
+  const week = /^Week \d+ \((\d{4}-\d{2}-\d{2})\)$/.exec(x);
+  if (week) {
+    return day(week[1], week[1]);
   }
   return x;
 }

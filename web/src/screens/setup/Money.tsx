@@ -245,7 +245,7 @@ export function Crypto() {
   const { meta, route, navigate } = useFin();
   const wallets = meta.accounts.filter((a) => a.holdings);
   const acc = route.query.account && wallets.some((a) => a.id === route.query.account) ? route.query.account : wallets[0]?.id;
-  if (!acc) return <EmptyState icon="money" text="No account holds tokens as an asset. Mark a wallet so in Accounts to follow its lots and valuations." primary={{ label: "Open accounts", run: () => navigate("/setup/accounts") }} />;
+  if (!acc) return <EmptyState icon="money" text="No account holds tokens as an asset. To follow the lots and valuations of a wallet, mark it in Accounts as holding tokens." primary={{ label: "Open accounts", run: () => navigate("/setup/accounts") }} />;
   return (
     <>
       <SectionHead title="Crypto holdings">

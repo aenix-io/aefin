@@ -143,7 +143,32 @@ export async function request<T>(method: string, path: string, body?: unknown, i
     return undefined as T;
   }
   const text = await res.text();
-  return (text ? JSON.parse(text) : undefined) as T;
+  return (text ? fillLists(JSON.parse(text)) : undefined) as T;
+}
+
+/** LIST_KEYS: fields that hold lists. The Go server writes an empty list
+ *  as null; fillLists turns those nulls into [] so screens can map them. */
+const LIST_KEYS = new Set([
+  "items", "counts", "pairs", "proposals", "matches", "allocations", "invoices", "documents", "history", "splits", "txns", "lines", "links",
+  "evidence", "source", "values", "categories", "entities", "accounts", "dims", "templates", "rules", "counterparties", "budgets", "closes",
+  "account_maps", "balances", "problems", "reopened", "disposals", "parts", "aliases", "docs", "unknown", "added", "principals",
+  "bootstrap_admins", "bindings", "admins", "kpis", "tables", "series", "notes", "rows", "columns", "points", "headers",
+  "unpaired_intercompany", "broken_files", "emails", "users", "groups", "verbs", "invoices", "amounts",
+]);
+
+export function fillLists(v: unknown): unknown {
+  if (Array.isArray(v)) {
+    for (let i = 0; i < v.length; i++) v[i] = fillLists(v[i]);
+    return v;
+  }
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    for (const k of Object.keys(o)) {
+      if (o[k] === null && LIST_KEYS.has(k) && k !== "users") o[k] = [];
+      else if (o[k] && typeof o[k] === "object") o[k] = fillLists(o[k]);
+    }
+  }
+  return v;
 }
 
 /** qs builds a query string from the set values. */
@@ -261,7 +286,8 @@ export const api = {
   pairs: (entity?: string, month?: string) => get<PairsView>(`/api/pairs${qs({ entity, month })}`),
   pair: (b: { out: string; in: string; kind: string; meaning?: string }) => post<WithUndo<{ pair: Pair }>>("/api/pairs", b),
   unpair: (id: string) => del<{ undo: string }>(`/api/pairs/${enc(id)}`),
-  chains: () => get<Chain[]>("/api/chains"),
+  // docs/api.md says Chain[]; the server sends {chain, txns, summary}[]: both are read
+  chains: () => get<(Chain | ChainDetail)[]>("/api/chains").then((xs) => (xs ?? []).map((x) => ("chain" in x && x.chain ? x.chain : (x as Chain)))),
   chain: (id: string) => get<ChainDetail>(`/api/chains/${enc(id)}`),
   saveChain: (c: Chain, isNew: boolean) => (isNew ? post<WithUndo<{ chain: Chain }>>("/api/chains", c) : put<WithUndo<{ chain: Chain }>>(`/api/chains/${enc(c.id)}`, c)),
   deleteChain: (id: string) => del<WithUndo<{ chain: Chain }>>(`/api/chains/${enc(id)}`),
