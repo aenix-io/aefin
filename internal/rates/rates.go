@@ -22,6 +22,8 @@ import (
 
 // Default endpoints.
 const (
+	// UserAgent names aefin to the rate sources.
+	UserAgent  = "aefin/1 (+https://github.com/aenix-io/aefin)"
 	CNBYearURL = "https://www.cnb.cz/en/financial-markets/foreign-exchange-market/central-bank-exchange-rate-fixing/central-bank-exchange-rate-fixing/year.txt?year="
 	ECBHistURL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"
 )
@@ -54,6 +56,9 @@ func (f *Fetcher) get(ctx context.Context, url string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	// The ČNB site holds requests with Go's default user agent until they
+	// time out.
+	req.Header.Set("User-Agent", UserAgent)
 	resp, err := f.Client.Do(req)
 	if err != nil {
 		return nil, err
