@@ -80,7 +80,7 @@ func ParseDec(s string) (Dec, error) {
 	}
 	frac += strings.Repeat("0", Places-len(frac))
 	i, err := strconv.ParseInt(intPart, 10, 64)
-	if err != nil || i > int64(maxUnits) {
+	if err != nil || i > maxUnits {
 		return 0, ErrDec
 	}
 	f, _ := strconv.ParseInt(frac, 10, 64)

@@ -98,9 +98,7 @@ func (s *Service) Invoice(v Visitor, id string) (InvoiceDetail, error) {
 			if t.EntityID != inv.EntityID || (inv.Direction == fin.InvoiceIssued) != (t.Amount > 0) || t.Date < inv.IssueDate {
 				continue
 			}
-			for _, m := range fin.ProposeMatches(t, []fin.Invoice{inv}, d.Allocations) {
-				out.Matches = append(out.Matches, m)
-			}
+			out.Matches = append(out.Matches, fin.ProposeMatches(t, []fin.Invoice{inv}, d.Allocations)...)
 			if len(out.Matches) >= 10 {
 				break
 			}

@@ -135,7 +135,7 @@ func monthName(m string) string {
 		return m
 	}
 	var n int
-	fmt.Sscanf(m[5:], "%d", &n)
+	_, _ = fmt.Sscanf(m[5:], "%d", &n)
 	if n < 1 || n > 12 {
 		return m
 	}

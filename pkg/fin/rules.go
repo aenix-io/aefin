@@ -119,7 +119,7 @@ func ValidateRule(r Rule) error {
 	}
 	if r.When.DescriptionRegex != "" {
 		if _, err := regexp.Compile(r.When.DescriptionRegex); err != nil {
-			errs = append(errs, fmt.Errorf("the description pattern %q is not a valid regular expression: %v", r.When.DescriptionRegex, err))
+			errs = append(errs, fmt.Errorf("the description pattern %q is not a valid regular expression: %w", r.When.DescriptionRegex, err))
 		}
 	}
 	switch r.When.Direction {

@@ -487,7 +487,7 @@ func (s *Service) DetectRecurring(v Visitor) []fin.Recurring {
 		}
 		months[k][fin.Month(t.Date)] += t.Amount
 		var day int
-		fmt.Sscanf(t.Date[8:], "%d", &day)
+		_, _ = fmt.Sscanf(t.Date[8:], "%d", &day)
 		days[k] = append(days[k], day)
 	}
 	covered := map[string]bool{}
@@ -554,7 +554,7 @@ func (s *Service) Closes(v Visitor, entity string) []CloseMonth {
 
 func nextMonth(m string) string {
 	var y, mo int
-	fmt.Sscanf(m, "%d-%d", &y, &mo)
+	_, _ = fmt.Sscanf(m, "%d-%d", &y, &mo)
 	mo++
 	if mo > 12 {
 		y, mo = y+1, 1

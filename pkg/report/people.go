@@ -40,7 +40,7 @@ func People(d *fin.Dataset, o Options) Report {
 	}
 	persons, teams, channels := map[string]acc{}, map[string]acc{}, map[string]acc{}
 	personTeam := map[string]string{}
-	var total acc = acc{}
+	total := acc{}
 	for _, pc := range pcs {
 		team := pc.TeamID
 		switch pc.Kind {
