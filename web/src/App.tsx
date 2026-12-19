@@ -5,7 +5,7 @@
 
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 
-import { AccountMenu, AppProviders, AppShell, ErrorState, Icon, Menu, Skeleton, useCommands, useLeaveGuard, useRemoteRecords, type Command, type IconName, type MenuItem, type ShellSection, type ThemeChoice } from "@kit";
+import { AccountMenu, AppProviders, AppShell, ErrorState, Icon, Menu, Skeleton, useCommands, useLeaveGuard, useRemoteRecords, useScreenPrefs, type Command, type IconName, type MenuItem, type ShellSection, type ThemeChoice } from "@kit";
 import { applyAppearance, persistAppearance, readAppearance } from "@kit-src/theme";
 import { showTechnical } from "@kit-src/errors";
 
@@ -152,6 +152,26 @@ function Root() {
     },
     [guard],
   );
+
+  // The user's default filters of Transactions (set in My settings or by
+  // the assistant) fill an empty query once per visit of the list.
+  const txnsPrefs = useScreenPrefs("txns");
+  const defaultsFor = useRef("");
+  useEffect(() => {
+    const at = window.location.pathname;
+    const onList = route.tab === "txns" && !route.id;
+    if (!onList || defaultsFor.current === at) {
+      if (!onList) defaultsFor.current = "";
+      return;
+    }
+    if (!txnsPrefs.loaded) return;
+    defaultsFor.current = at;
+    const extra: Record<string, string> = {};
+    for (const [k, v] of Object.entries(txnsPrefs.filters)) {
+      if (v && !(k in route.query)) extra[k] = v;
+    }
+    if (Object.keys(extra).length > 0) void navigate(routeHref({ ...route, query: { ...route.query, ...extra } }), { replace: true });
+  }, [route, txnsPrefs, navigate]);
 
   const entity = route.query.entity ?? "";
   const setEntity = useCallback(
