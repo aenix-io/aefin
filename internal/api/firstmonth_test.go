@@ -157,7 +157,6 @@ type firstMonth struct {
 	chain    string
 	rule     string
 	imports  []string
-	docs     []string
 }
 
 func (f *firstMonth) txn(desc string) fin.Txn {
