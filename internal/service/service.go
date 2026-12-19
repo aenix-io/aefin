@@ -107,6 +107,9 @@ type Service struct {
 	Rates RateFetcher
 	// Products are the sibling products' sections for the shared sidebar.
 	Products []Link
+	// Event, when set, hears what happened (a statement imported), for
+	// the users' alert rules.
+	Event func(e Event)
 
 	undoMu sync.Mutex
 	undo   map[string]undoEntry
@@ -115,6 +118,19 @@ type Service struct {
 	cacheMu sync.Mutex
 	cache   map[string]cached
 	cacheV  uint64
+}
+
+// Event is something that happened in the data: Kind names it, Fields
+// carry what alert rules match on, Link opens it.
+type Event struct {
+	Kind, Title, Link, Actor string
+	Fields                   map[string]any
+}
+
+func (s *Service) emit(e Event) {
+	if s.Event != nil {
+		s.Event(e)
+	}
 }
 
 // Link is a sibling product's section in the shared sidebar.

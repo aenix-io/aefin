@@ -162,6 +162,10 @@ func (s *Store) Sync(ctx context.Context) error { return s.db.Sync(ctx) }
 // Err is the last sync failure.
 func (s *Store) Err() error { return s.db.Err() }
 
+// DB is the data repository, for the assistant's per-user spaces under
+// assistant/ (the store skips that folder when it loads).
+func (s *Store) DB() *gitdb.DB { return s.db }
+
 // Head is the repository's head commit.
 func (s *Store) Head() string { return s.db.Head().String() }
 
