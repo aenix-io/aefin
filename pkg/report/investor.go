@@ -158,12 +158,22 @@ func Investor(d *fin.Dataset, o Options) Report {
 	if im.headcount == 0 {
 		rpe.Missing = "Nobody has a cost in " + c.o.To + "."
 	}
+	mrrHint := "Recurring invoice lines over their service months, and signed contracts, in " + c.o.To
 	r.KPIs = []KPI{
-		{ID: "mrr", Label: "MRR", Value: end, Unit: UnitMoney},
-		{ID: "arr", Label: "ARR", Value: end.Mul(fin.D(12)), Unit: UnitMoney},
-		{ID: "net_new_arr", Label: "Net new ARR, period", Value: im.netNewARR, Unit: UnitMoney, Tone: tone(im.netNewARR)},
-		nrr, grr, bm, rpe,
+		{ID: "mrr", Label: "MRR", Value: end, Unit: UnitMoney, Hint: mrrHint},
+		{ID: "arr", Label: "ARR", Value: end.Mul(fin.D(12)), Unit: UnitMoney, Hint: "MRR × 12"},
 	}
+	if c.cur != "USD" {
+		usd := c.mrrIn(c.o.To, c.o.To, "USD").total(c.o.To)
+		r.KPIs = append(r.KPIs,
+			KPI{ID: "mrr_usd", Label: "MRR in USD", Value: usd, Unit: UnitMoney, Currency: "USD", Hint: "Converted at each invoice's issue date"},
+			KPI{ID: "arr_usd", Label: "ARR in USD", Value: usd.Mul(fin.D(12)), Unit: UnitMoney, Currency: "USD", Hint: "MRR in USD × 12"})
+	}
+	r.KPIs = append(r.KPIs,
+		KPI{ID: "net_new_arr", Label: "Net new ARR, period", Value: im.netNewARR, Unit: UnitMoney, Tone: tone(im.netNewARR)},
+		nrr, grr, bm, rpe,
+	)
+	c.noteRenewals()
 	if p := pct(tr+tc, tr); p != nil {
 		r.KPIs = append(r.KPIs, KPI{ID: "gross_margin", Label: "Gross margin", Value: *p, Unit: UnitPct})
 	}

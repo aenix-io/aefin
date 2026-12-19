@@ -117,7 +117,7 @@ func ProposePairs(txns []Txn, accounts []Account, entities []Entity, existing []
 					continue
 				}
 				score = 0.35
-				why = append(why, fmt.Sprintf("%s %s left, %s arrived", o.t.Amount.Neg(), o.t.Currency, in.t.Amount))
+				why = append(why, fmt.Sprintf("%s %s left, %s %s arrived", o.t.Amount.Neg(), o.t.Currency, in.t.Amount, in.t.Currency))
 			default:
 				dev := -1.0
 				if o.t.USDAmount != 0 && in.t.USDAmount != 0 {

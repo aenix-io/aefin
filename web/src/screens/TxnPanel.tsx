@@ -302,7 +302,7 @@ function PairSection({ detail, reload }: { detail: TxnDetail; reload: () => void
     setLeg(null);
     if (other) void api.txn(other).then((r) => setLeg(r.txn)).catch(() => undefined);
   }, [other]);
-  const proposals = detail.proposals?.pairs ?? [];
+  const proposals = detail.proposals.pairs;
   if (!p && proposals.length === 0) {
     return null;
   }
@@ -424,7 +424,7 @@ function InvoiceSection({ detail, reload }: { detail: TxnDetail; reload: () => v
   const write = useWrite();
   const t = detail.txn;
   const inv = new Map(detail.invoices.map((i) => [i.id, i]));
-  const matches = detail.proposals?.matches ?? [];
+  const matches = detail.proposals.matches;
   const btn = useRef<HTMLButtonElement>(null);
   const [picking, setPicking] = useState(false);
   const [open, setOpen] = useState<InvoiceRow[] | null>(null);

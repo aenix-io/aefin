@@ -103,7 +103,7 @@ export function Reports() {
     version: version || undefined,
     ...extra,
   });
-  const versions = meta.budgets ?? [];
+  const versions = meta.budgets;
   return (
     <div className="fin-page fin-reports">
       <PageHead title="Reports" />

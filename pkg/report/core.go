@@ -170,6 +170,9 @@ type ctx struct {
 	closes   map[string]*fin.Close
 	notes    []string
 	noted    map[string]bool
+	// renewals are the customers whose recurring revenue counts in
+	// Today's month before their renewal is invoiced (mrrIn).
+	renewals map[string]bool
 }
 
 func newCtx(d *fin.Dataset, o Options) *ctx {

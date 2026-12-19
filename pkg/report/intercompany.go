@@ -113,5 +113,5 @@ func amountText(t fin.Txn) string {
 	if t.ID == "" {
 		return ""
 	}
-	return t.Amount.Fixed(2) + " " + t.Currency
+	return moneyText(t.Amount, t.Currency)
 }

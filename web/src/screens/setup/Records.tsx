@@ -216,12 +216,12 @@ export function Counterparties() {
     <>
       <SectionHead title="Counterparties">
         <input className="ui-input ui-input-small fin-search" type="search" placeholder="Find…" aria-label="Find a counterparty" value={q} onChange={(e) => setQ(e.target.value)} />
-        {canWrite && <AddButton label="Add a counterparty" onClick={() => setOpen({ v: { id: "", name: "" }, isNew: true })} />}
+        {canWrite && <AddButton label="Add a counterparty" onClick={() => setOpen({ v: { id: "", name: "", aliases: [] }, isNew: true })} />}
       </SectionHead>
       <LoadView load={load}>
         {(all) => {
           const f = q.trim().toLowerCase();
-          const list = f ? all.filter((c) => c.name.toLowerCase().includes(f) || (c.aliases ?? []).some((a) => a.toLowerCase().includes(f))) : all;
+          const list = f ? all.filter((c) => c.name.toLowerCase().includes(f) || c.aliases.some((a) => a.toLowerCase().includes(f))) : all;
           return (
             <RecordTable
               items={list}
@@ -394,7 +394,7 @@ export function Contracts() {
     setSyncing(true);
     let deals: CrmDeal[];
     try {
-      deals = await wonDeals(crmBase(access.links ?? []));
+      deals = await wonDeals(crmBase(access.links));
     } catch (e) {
       setSyncing(false);
       toast({ text: `The won deals could not be read from the CRM. ${errorText(e)}`, tone: "error" });
@@ -517,8 +517,7 @@ export function RecurringSection() {
   const ents = meta.entities.filter((e) => !e.archived);
   const detect = async () => {
     try {
-      const r = await api.detectRecurring();
-      const items = Array.isArray(r) ? r : r.items;
+      const items = await api.detectRecurring();
       const have = new Set((load.data ?? []).map((x) => `${x.entity}|${x.category}|${x.name}`));
       setFound(items.filter((x) => !have.has(`${x.entity}|${x.category}|${x.name}`)));
     } catch (e) {

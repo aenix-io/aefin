@@ -1,0 +1,8 @@
+TransferWise ID,Date,Amount,Currency,Description,Payment Reference,Running Balance,Exchange From,Exchange To,Exchange Rate,Exchange To Amount,Payer Name,Payee Name,Payee Account Number,Merchant,Card Last Four Digits,Card Holder Full Name,Attachment,Note,Total fees
+CARD-9100007,26-11-2026,-12.50,USD,Card transaction of 12.50 USD issued by Fourth Coffee,,48921.51,,,,,,,,Fourth Coffee,4321,Jane Example,,,0.00
+CARD-9100006,25-11-2026,-15.99,USD,Card transaction of 15.99 USD issued by Fourth Coffee,,48934.01,,,,,,,,Fourth Coffee,4321,Jane Example,,,0.00
+TRANSFER-9100005,18-11-2026,-3000.00,USD,Sent money to Example Cloud s.r.o.,Intercompany services November,48950.00,,,,,,Example Cloud s.r.o.,CZ6855000000001234500999,,,,,,0.00
+CARD-9100004,12-11-2026,-450.00,USD,Card transaction of 450.00 USD issued by Amazon Web Services,,51950.00,,,,,,,,Amazon Web Services,4321,Jane Example,,,0.00
+TRANSFER-9100003,10-11-2026,-1200.00,USD,Sent money to Payout Agent LLC,Contractors November,52400.00,,,,,,Payout Agent LLC,US-000111222,,,,,,0.00
+TRANSFER-9100002,05-11-2026,-2400.00,USD,Sent money to Office Share Ltd,Rent and event space November,53600.00,,,,,,Office Share Ltd,GB33BUKB20201555555555,,,,,,0.00
+TRANSFER-9100001,03-11-2026,6000.00,USD,Received money from Contoso Inc with reference INV-101,INV-101,56000.00,,,,,Contoso Inc,,,,,,,,0.00

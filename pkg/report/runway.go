@@ -47,7 +47,7 @@ func Runway(d *fin.Dataset, o Options) Report {
 	month := c.o.To
 	asOf := c.asOf(month)
 	_, cash := c.cashAt(asOf, c.cur)
-	w := c.runwayWindow()
+	w := c.runwayWindow(month)
 	avg := trailing(net, month, w)
 	now := KPI{ID: "runway", Label: "Runway at current burn", Unit: UnitMonths}
 	out := KPI{ID: "cash_out", Label: "Cash runs out", Unit: UnitMonths}

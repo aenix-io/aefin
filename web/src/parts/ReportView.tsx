@@ -31,7 +31,7 @@ export interface ReportViewProps {
 export function ReportView({ report, csv, csvExtra, only, tables }: ReportViewProps) {
   const { navigate } = useFin();
   const show = (p: "kpis" | "charts" | "tables" | "notes") => !only || only.includes(p);
-  const shown = (report.tables ?? []).filter((t) => !tables || tables.includes(t.id));
+  const shown = report.tables.filter((t) => !tables || tables.includes(t.id));
   return (
     <div className="fin-report">
       {show("kpis") && report.kpis?.length > 0 && <KpiRow report={report} />}
@@ -102,7 +102,7 @@ export function ReportCharts({ report, height = 200 }: { report: Report; height?
 }
 
 export function ReportTable({ table, currency, onDrill, csv, extra = [] }: { table: Table; currency: string; onDrill: (drill: string) => void; csv?: string | null; extra?: { label: string; href: string }[] }) {
-  const cols = table.columns ?? [];
+  const cols = table.columns;
   const onKey = (drill: string | undefined) => (e: KeyboardEvent) => {
     if (drill && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();

@@ -152,7 +152,7 @@ export interface Txn {
 export interface Counterparty {
   id: string;
   name: string;
-  aliases?: string[];
+  aliases: string[];
   accounts?: string[];
   reg_id?: string;
   vat_id?: string;
@@ -213,7 +213,9 @@ export interface InvoiceState {
   paid_date?: string;
 }
 
-export type InvoiceRow = Invoice & { state: InvoiceState };
+/** customer_name: who the invoice is with: the counterparty, or the customer
+ *  (named after its CRM company). */
+export type InvoiceRow = Invoice & { state: InvoiceState; customer_name: string };
 
 export interface Allocation {
   id: string;
@@ -256,7 +258,7 @@ export interface ChainLink {
   date: string;
   purpose?: string;
   category?: string;
-  evidence?: Evidence[];
+  evidence: Evidence[];
 }
 
 export interface Chain {
@@ -507,7 +509,7 @@ export interface Lot {
   cost_usd: Dec;
   remaining: Dec;
   source_txn?: string;
-  disposals?: Disposal[];
+  disposals: Disposal[];
 }
 
 export interface Valuation {
@@ -541,6 +543,9 @@ export interface KPI {
   label: string;
   value: Dec;
   unit: Unit | string;
+  /** currency overrides the report's for a money KPI (the USD figure next
+   *  to an entity's own). */
+  currency?: string;
   hint?: string;
   tone?: "good" | "bad" | "warn" | "";
   delta?: Dec | null;
@@ -746,6 +751,7 @@ export interface ChainDetail {
 export interface InvoiceDetail {
   invoice: Invoice;
   state: InvoiceState;
+  customer_name: string;
   allocations: Allocation[];
   txns: Txn[];
   document?: Document | null;

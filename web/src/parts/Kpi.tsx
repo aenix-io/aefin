@@ -8,7 +8,8 @@ import { Sparkline } from "@kit-src/charts";
 import { byUnit } from "../fmt";
 import type { KPI } from "../types";
 
-export function FinKpi({ kpi, currency, onOpen, spark, openLabel = "Show the transactions" }: { kpi: KPI; currency: string; onOpen?: () => void; spark?: readonly number[]; openLabel?: string }) {
+export function FinKpi({ kpi, currency: reportCurrency, onOpen, spark, openLabel = "Show the transactions" }: { kpi: KPI; currency: string; onOpen?: () => void; spark?: readonly number[]; openLabel?: string }) {
+  const currency = kpi.currency || reportCurrency;
   const value = kpi.missing ? "—" : byUnit(kpi.value, kpi.unit, currency, { short: kpi.unit === "money" && Math.abs(Number(kpi.value)) >= 100000 });
   const tone = kpi.tone === "good" ? "good" : kpi.tone === "bad" ? "bad" : kpi.tone === "warn" ? "flat" : "flat";
   const body = (

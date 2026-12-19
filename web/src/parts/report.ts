@@ -78,7 +78,7 @@ export interface ChartGroup {
  *  most four per chart (the four categorical colours). */
 export function chartGroups(report: Pick<Report, "series">): ChartGroup[] {
   const byX = new Map<string, Series[]>();
-  for (const s of report.series ?? []) {
+  for (const s of report.series) {
     const key = s.points.map((p) => p.x).join("|");
     const list = byX.get(key) ?? [];
     list.push(s);

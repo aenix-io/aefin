@@ -1,0 +1,232 @@
+{
+ "accountStatement": {
+  "info": {
+   "accountId": "2900111222",
+   "bankId": "2010",
+   "currency": "CZK",
+   "iban": "CZ4220100000002900111222",
+   "bic": "FIOBCZPPXXX",
+   "openingBalance": 120000.0,
+   "closingBalance": 202500.0,
+   "dateStart": "2026-11-01+0100",
+   "dateEnd": "2026-11-30+0100",
+   "yearList": null,
+   "idList": null,
+   "idFrom": 40011500201,
+   "idTo": 40011500204,
+   "idLastDownload": null
+  },
+  "transactionList": {
+   "transaction": [
+    {
+     "column22": {
+      "value": 40011500201,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-08+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -3500.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "0000017283",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "CSSZ",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "0710",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column5": {
+      "value": "8001011234",
+      "name": "VS",
+      "id": 5
+     },
+     "column16": {
+      "value": "Zaloha socialni pojisteni",
+      "name": "Zpráva pro příjemce",
+      "id": 16
+     },
+     "column8": {
+      "value": "Bezhotovostní platba",
+      "name": "Typ",
+      "id": 8
+     }
+    },
+    {
+     "column22": {
+      "value": 40011500202,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-08+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -2800.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "0000101123",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "VZP",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "0710",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column5": {
+      "value": "8001011234",
+      "name": "VS",
+      "id": 5
+     },
+     "column16": {
+      "value": "Zaloha zdravotni pojisteni",
+      "name": "Zpráva pro příjemce",
+      "id": 16
+     },
+     "column8": {
+      "value": "Bezhotovostní platba",
+      "name": "Typ",
+      "id": 8
+     }
+    },
+    {
+     "column22": {
+      "value": 40011500203,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-15+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": -1200.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "0000300300",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "T-Mobile Example",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "0300",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column5": {
+      "value": "77123456",
+      "name": "VS",
+      "id": 5
+     },
+     "column16": {
+      "value": "Telefon listopad",
+      "name": "Zpráva pro příjemce",
+      "id": 16
+     },
+     "column8": {
+      "value": "Bezhotovostní platba",
+      "name": "Typ",
+      "id": 8
+     }
+    },
+    {
+     "column22": {
+      "value": 40011500204,
+      "name": "ID pohybu",
+      "id": 22
+     },
+     "column0": {
+      "value": "2026-11-21+0100",
+      "name": "Datum",
+      "id": 0
+     },
+     "column1": {
+      "value": 90000.0,
+      "name": "Objem",
+      "id": 1
+     },
+     "column14": {
+      "value": "CZK",
+      "name": "Měna",
+      "id": 14
+     },
+     "column2": {
+      "value": "2801234500",
+      "name": "Protiúčet",
+      "id": 2
+     },
+     "column10": {
+      "value": "Example Cloud s.r.o.",
+      "name": "Název protiúčtu",
+      "id": 10
+     },
+     "column3": {
+      "value": "0800",
+      "name": "Kód banky",
+      "id": 3
+     },
+     "column5": {
+      "value": "20260011",
+      "name": "VS",
+      "id": 5
+     },
+     "column16": {
+      "value": "Faktura 2026011",
+      "name": "Zpráva pro příjemce",
+      "id": 16
+     },
+     "column8": {
+      "value": "Bezhotovostní platba",
+      "name": "Typ",
+      "id": 8
+     }
+    }
+   ]
+  }
+ }
+}

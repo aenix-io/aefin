@@ -24,7 +24,7 @@ import { loadAllTxns } from "./Transactions";
 export function Plan() {
   const { route, meta, entity, today, navigate } = useFin();
   const id = route.id;
-  const budgets = meta.budgets ?? [];
+  const budgets = meta.budgets;
   const current = id ? budgets.find((b) => b.id === id) : null;
   const ent = current?.entity ?? (entity || meta.entities.find((e) => !e.archived)?.id || "");
   const year = current?.year ?? (Number(route.query.year) || Number(today.slice(0, 4)));
@@ -53,7 +53,7 @@ export function Plan() {
 function NoBudget({ entity, year }: { entity: string; year: number }) {
   const { look, canWrite, navigate, meta, entity: global } = useFin();
   const write = useWrite();
-  const prev = pickBudget(meta.budgets ?? [], entity, year - 1);
+  const prev = pickBudget(meta.budgets, entity, year - 1);
   return (
     <div className="fin-page">
       <PageHead title="Plan" sub={`${look.entityName(entity)} · ${year}`}>
@@ -131,7 +131,7 @@ function BudgetEditor({ budget, reload }: { budget: Budget; reload: () => void }
   const ent = look.entity.get(budget.entity);
   const nodes = useMemo(() => flattenTree(meta.categories).filter((n) => n.cat.kind !== "transfer"), [meta.categories]);
   const months = useMemo(() => Array.from({ length: 12 }, (_, i) => `${budget.year}-${String(i + 1).padStart(2, "0")}`), [budget.year]);
-  const versions = (meta.budgets ?? []).filter((b) => b.entity === budget.entity && b.year === budget.year);
+  const versions = meta.budgets.filter((b) => b.entity === budget.entity && b.year === budget.year);
 
   useEffect(() => {
     if (!showFact || fact) return;
