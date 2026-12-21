@@ -46,8 +46,11 @@ type Config struct {
 	CORSOrigins []string
 	// OpsToken authenticates the backup job's POST /hooks/backup.
 	OpsToken string
-	UI       fs.FS
-	Logger   *slog.Logger
+	// Assistant is the personal assistant: its model (nil without a key),
+	// the users' spaces and the conversations' folder.
+	Assistant AssistantConfig
+	UI        fs.FS
+	Logger    *slog.Logger
 }
 
 // Server serves aefin.
@@ -91,6 +94,7 @@ func New(cfg Config, svc *service.Service) *Server {
 	h.LastBackup = s.lastBackup
 	h.Register(mux)
 	mux.Handle("/mcp", s.mcpHandler())
+	s.registerAssistant(mux)
 	mux.HandleFunc("/", s.serveUI)
 	csp := appCSP(origins(cfg.Products))
 	s.handler = authn.CORS(cfg.CORSOrigins, []string{"/api/access"}, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

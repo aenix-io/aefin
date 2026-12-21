@@ -5,6 +5,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
+	"net/url"
 	"sort"
 	"strings"
 
@@ -351,7 +353,42 @@ func (s *Service) importStatement(ctx context.Context, v Visitor, st importer.St
 		return ImportResult{}, err
 	}
 	res.Undo = token
+	s.importEvent(v, res)
 	return res, nil
+}
+
+// importEvent tells the alert rules about an accepted statement: its
+// entity and account, the number of new lines and the money in and out
+// in USD. A line is not announced alone, so a salary is never named.
+func (s *Service) importEvent(v Visitor, res ImportResult) {
+	if len(res.Added) == 0 {
+		return
+	}
+	var in, out float64
+	entity, account := res.Added[0].EntityID, res.Added[0].AccountID
+	for _, t := range res.Added {
+		if f := t.USDAmount.Float(); f > 0 {
+			in += f
+		} else {
+			out -= f
+		}
+	}
+	name := account
+	d := s.store.Data()
+	if a, ok := newIndex(&d).Account(account); ok && a.Name != "" {
+		name = a.Name
+	}
+	q := url.Values{"entity": {entity}, "account": {account}, "status": {"unconfirmed"}}
+	s.emit(Event{
+		Kind:  "statement.imported",
+		Title: fmt.Sprintf("%d new lines from %s", len(res.Added), name),
+		Link:  "/txns?" + q.Encode(),
+		Actor: v.Login,
+		Fields: map[string]any{
+			"entity": entity, "account": account, "lines": len(res.Added),
+			"money_in_usd": math.Round(in*100) / 100, "money_out_usd": math.Round(out*100) / 100,
+		},
+	})
 }
 
 func looksLikeHash(s string) bool {
