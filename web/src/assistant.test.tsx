@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 //
-// The personal assistant inside aefin's shell: the Ask AI button in the
-// top bar, My space in the sidebar, the not-connected panel, and the
-// user's default filter of Transactions filling an empty query. The
-// assistant's own API is answered here; the rest comes from the fixtures.
+// The personal assistant inside aefin's shell: the Assistant button in the
+// top bar with the proposals of the user's own Claude, My space in the
+// sidebar, Connect your Claude, and the user's default filter of
+// Transactions filling an empty query. The assistant's own API is answered
+// here; the rest comes from the fixtures.
 
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -15,10 +16,12 @@ import { fixtureFetch, installFixtureFetch } from "./fixtureServer";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const STATUS = {
-  connected: true,
-  model: "demo",
   product: "aefin",
-  suggestions: ["Can we afford one more engineer at $8k a month from March?"],
+  title: "aefin",
+  admin: true,
+  mcp_url: "https://fin.example/mcp",
+  pending: 1,
+  prompts: [{ name: "afford", title: "Can we afford it?", description: "Your Claude checks whether the company can afford a new cost." }],
   catalog: {
     sections: [{ id: "finance", label: "Finance" }],
     landings: [{ id: "/txns", label: "Transactions" }],
@@ -42,7 +45,8 @@ function serve(status: object) {
     if (url.pathname === "/api/assistant/status") return json(status);
     if (url.pathname === "/api/assistant/space") return json(SPACE);
     if (url.pathname === "/api/assistant/alerts") return json({ alerts: [], unread: 0 });
-    if (url.pathname === "/api/assistant/conversations") return json([]);
+    if (url.pathname === "/api/assistant/proposals")
+      return json({ proposals: [{ id: "p1", kind: "dashboard", summary: "Create the dashboard “Cash and runway” with 4 widgets", reason: "You open Burn and runway every Monday.", payload: {}, status: "pending", at: "2026-12-22T09:00:00Z" }] });
     return fixtureFetch(input, init);
   });
 }
@@ -85,20 +89,32 @@ async function open(path: string) {
 }
 
 describe("the assistant in aefin", () => {
-  it("shows Ask AI next to search and My space with the pinned dashboard", async () => {
+  it("shows the Assistant button with the waiting proposal and My space with the pinned dashboard", async () => {
     serve(STATUS);
     await open("/");
-    expect(document.querySelector(".ui-topbar .ui-ask-button")?.textContent).toContain("Ask AI");
+    const btn = document.querySelector(".ui-topbar .ui-ask-button");
+    expect(btn?.textContent).toContain("Assistant");
+    expect(btn?.querySelector(".ui-ask-badge")?.textContent).toBe("1");
     await until(() => (document.querySelector(".ui-nav")?.textContent ?? "").includes("Cash and runway"));
     expect(document.querySelector(".ui-nav")?.textContent).toContain("My space");
   });
 
-  it("says plainly when the assistant is not connected", async () => {
-    serve({ ...STATUS, connected: false });
+  it("lists the proposals of the user's Claude in the panel", async () => {
+    serve(STATUS);
     await open("/");
     await act(async () => (document.querySelector(".ui-ask-button") as HTMLButtonElement).click());
-    await until(() => !!document.querySelector(".ai-off"));
-    expect(document.querySelector(".ai-off")?.textContent).toContain("The assistant is not connected");
+    await until(() => !!document.querySelector(".ai-prop"));
+    expect(document.querySelector(".ai-prop")?.textContent).toContain("Cash and runway");
+    expect(document.querySelector(".ai-prop-reason")?.textContent).toContain("every Monday");
+  });
+
+  it("shows how to connect a Claude to aefin", async () => {
+    serve(STATUS);
+    await open("/my/claude");
+    await until(() => !!document.querySelector(".ai-connect .ui-copy-value"));
+    const values = Array.from(document.querySelectorAll(".ui-copy-value")).map((x) => x.textContent);
+    expect(values).toEqual(["https://fin.example/mcp", "claude mcp add --transport http aefin https://fin.example/mcp"]);
+    expect(document.querySelector(".ai-prompts")?.textContent).toContain("afford");
   });
 
   it("opens Transactions on the user's default status", async () => {

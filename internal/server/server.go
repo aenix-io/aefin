@@ -23,6 +23,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/aenix-io/aemarket/pkg/platform/assistant"
 	"github.com/aenix-io/aemarket/pkg/platform/authn"
 	"github.com/aenix-io/aemarket/pkg/platform/problem"
 
@@ -46,8 +47,8 @@ type Config struct {
 	CORSOrigins []string
 	// OpsToken authenticates the backup job's POST /hooks/backup.
 	OpsToken string
-	// Assistant is the personal assistant: its model (nil without a key),
-	// the users' spaces and the conversations' folder.
+	// Assistant is where the personal assistant keeps the users' spaces,
+	// proposals and alerts.
 	Assistant AssistantConfig
 	UI        fs.FS
 	Logger    *slog.Logger
@@ -63,6 +64,9 @@ type Server struct {
 
 	backupMu sync.Mutex
 	backup   map[string]any
+	// assistant serves the users' spaces and proposals to the UI and the
+	// assistant's tools and prompts over /mcp.
+	assistant *assistant.Assistant
 }
 
 // New builds the server.
@@ -71,6 +75,7 @@ func New(cfg Config, svc *service.Service) *Server {
 		cfg.Logger = slog.Default()
 	}
 	s := &Server{cfg: cfg, svc: svc}
+	s.assistant = s.newAssistant()
 	s.gate = authn.New(authn.Config{
 		Product:    "aefin",
 		SignInText: "Sign in to the finances of Ænix",
@@ -94,7 +99,7 @@ func New(cfg Config, svc *service.Service) *Server {
 	h.LastBackup = s.lastBackup
 	h.Register(mux)
 	mux.Handle("/mcp", s.mcpHandler())
-	s.registerAssistant(mux)
+	s.assistant.Register(mux, s.assistantCaller)
 	mux.HandleFunc("/", s.serveUI)
 	csp := appCSP(origins(cfg.Products))
 	s.handler = authn.CORS(cfg.CORSOrigins, []string{"/api/access"}, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -239,7 +244,8 @@ func (s *Server) lastBackup() map[string]any {
 	return s.backup
 }
 
-// mcpHandler serves the MCP tools to a bearer principal.
+// mcpHandler serves the MCP tools and prompts to a bearer principal: aefin's
+// and the assistant's.
 func (s *Server) mcpHandler() http.Handler {
 	inner := mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server {
 		id, _ := authn.IdentityFrom(r.Context())
@@ -247,6 +253,9 @@ func (s *Server) mcpHandler() http.Handler {
 		v.MCP = true
 		srv := mcp.NewServer(&mcp.Implementation{Name: "aefin", Version: "1"}, nil)
 		mcptools.AddTools(srv, s.svc, func(context.Context) (service.Visitor, error) { return v, nil })
+		// The employee's own Claude: their personal space, proposals and
+		// prompts, with their rights.
+		s.assistant.AddMCP(srv, s.callerOf(v))
 		return srv
 	}, &mcp.StreamableHTTPOptions{Stateless: true, DisableLocalhostProtection: true})
 	return s.gate.MCP(inner)

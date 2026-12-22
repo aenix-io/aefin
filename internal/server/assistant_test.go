@@ -1,7 +1,6 @@
 package server
 
 import (
-	"bufio"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -18,6 +17,7 @@ import (
 	"time"
 
 	"github.com/go-git/go-git/v5"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/aenix-io/aeman/pkg/gitstore"
 	"github.com/aenix-io/aemarket/pkg/platform/assistant"
@@ -42,9 +42,9 @@ type finWorld struct {
 }
 
 // newFinWorld is aefin over an empty data repository with one invented
-// entity and account, signed in as the dev owner, with the demo model (or
-// none), on a real socket so answers stream as in the browser.
-func newFinWorld(t *testing.T, connected bool) finWorld {
+// entity and account, signed in as the dev owner, on a real socket: the
+// UI calls the HTTP API and the owner's Claude calls /mcp.
+func newFinWorld(t *testing.T) finWorld {
 	t.Helper()
 	remote := filepath.Join(t.TempDir(), "data.git")
 	if _, err := git.PlainInit(remote, true); err != nil {
@@ -73,11 +73,8 @@ func newFinWorld(t *testing.T, connected bool) finWorld {
 	if _, _, err := svc.PutAccount(owner, fin.Account{ID: "t-inc-wise", EntityID: "t-inc", Name: "Wise USD", Kind: fin.AccountProcessor, Currency: "USD", Bank: "Wise"}, true); err != nil {
 		t.Fatal(err)
 	}
-	cfg := Config{DevLogin: "owner", Logger: log, UI: fstest.MapFS{"index.html": {Data: []byte("<!doctype html>")}}}
+	cfg := Config{DevLogin: "owner", PublicURL: "https://fin.test", Logger: log, UI: fstest.MapFS{"index.html": {Data: []byte("<!doctype html>")}}}
 	cfg.Assistant = AssistantConfig{Spaces: &assistant.GitSpaces{DB: st.DB()}, Dir: t.TempDir()}
-	if connected {
-		cfg.Assistant.Model, cfg.Assistant.ModelID = DemoAssistant(), "demo"
-	}
 	s := New(cfg, svc)
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
@@ -113,52 +110,34 @@ func (w finWorld) json(t *testing.T, method, path string, body any, want int) ma
 	return out
 }
 
-type event struct {
-	name string
-	data map[string]any
-}
-
-func (w finWorld) ask(t *testing.T, text string) []event {
+// claude is the owner's own Claude connected to /mcp (the dev login
+// stands in for the OAuth token).
+func (w finWorld) claude(t *testing.T) *mcp.ClientSession {
 	t.Helper()
-	resp := w.do(t, "POST", "/api/assistant/ask", map[string]any{"text": text, "route": "/"})
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		t.Fatalf("ask: %d", resp.StatusCode)
+	cs, err := mcp.NewClient(&mcp.Implementation{Name: "claude", Version: "1"}, nil).Connect(context.Background(), &mcp.StreamableClientTransport{Endpoint: w.srv.URL + "/mcp"}, nil)
+	if err != nil {
+		t.Fatal(err)
 	}
-	var out []event
-	sc := bufio.NewScanner(resp.Body)
-	sc.Buffer(make([]byte, 1<<20), 1<<20)
-	name := ""
-	for sc.Scan() {
-		line := sc.Text()
-		switch {
-		case strings.HasPrefix(line, "event: "):
-			name = strings.TrimPrefix(line, "event: ")
-		case strings.HasPrefix(line, "data: "):
-			var d map[string]any
-			_ = json.Unmarshal([]byte(strings.TrimPrefix(line, "data: ")), &d)
-			out = append(out, event{name, d})
-		}
-	}
-	return out
+	t.Cleanup(func() { _ = cs.Close() })
+	return cs
 }
 
-func of(evs []event, name string) []map[string]any {
-	var out []map[string]any
-	for _, e := range evs {
-		if e.name == name {
-			out = append(out, e.data)
-		}
+// propose calls a propose tool and returns the proposal's id.
+func propose(t *testing.T, cs *mcp.ClientSession, tool string, args map[string]any) string {
+	t.Helper()
+	res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{Name: tool, Arguments: args})
+	if err != nil {
+		t.Fatal(err)
 	}
-	return out
-}
-
-func answer(evs []event) string {
-	var b strings.Builder
-	for _, d := range of(evs, "text") {
-		b.WriteString(d["delta"].(string))
+	text := res.Content[0].(*mcp.TextContent).Text
+	if res.IsError {
+		t.Fatalf("%s: %s", tool, text)
 	}
-	return b.String()
+	var out map[string]string
+	if err := json.Unmarshal([]byte(text), &out); err != nil || out["proposal_id"] == "" {
+		t.Fatalf("%s: %s", tool, text)
+	}
+	return out["proposal_id"]
 }
 
 func (w finWorld) importWise(t *testing.T) service.ImportResult {
@@ -175,17 +154,24 @@ func (w finWorld) importWise(t *testing.T) service.ImportResult {
 	return res
 }
 
-// TestAssistantNotConnected: without a key the status says so, asking
-// answers 503 with the reason, and the rest of aefin works.
-func TestAssistantNotConnected(t *testing.T) {
-	w := newFinWorld(t, false)
+// TestAssistantStatus: the UI learns the MCP address and aefin's prompts;
+// the old chat route is gone and the rest of aefin works.
+func TestAssistantStatus(t *testing.T) {
+	w := newFinWorld(t)
 	st := w.json(t, "GET", "/api/assistant/status", nil, 200)
-	if st["connected"] != false || st["product"] != "aefin" {
+	if st["product"] != "aefin" || st["mcp_url"] != "https://fin.test/mcp" {
 		t.Fatalf("status: %v", st)
 	}
-	if out := w.json(t, "POST", "/api/assistant/ask", map[string]any{"text": "hi"}, 503); out["code"] != "notConnected" {
-		t.Fatalf("the reason: %v", out)
+	var prompts []string
+	for _, p := range st["prompts"].([]any) {
+		prompts = append(prompts, p.(map[string]any)["name"].(string))
 	}
+	for _, want := range []string{"dashboard", "weekly_audit", "company_audit", "afford", "month_close"} {
+		if !slices.Contains(prompts, want) {
+			t.Fatalf("%s missing from %v", want, prompts)
+		}
+	}
+	w.json(t, "POST", "/api/assistant/ask", map[string]any{"text": "hi"}, 404)
 	w.json(t, "GET", "/api/assistant/space", nil, 200)
 	w.json(t, "GET", "/api/meta", nil, 200)
 }
@@ -195,7 +181,7 @@ func TestAssistantNotConnected(t *testing.T) {
 // report through it hides the amounts per person from a non-admin as the
 // screen does.
 func TestAssistantReadsOnlyWithTheCallersRights(t *testing.T) {
-	w := newFinWorld(t, false)
+	w := newFinWorld(t)
 	p := w.s.assistantProduct()
 	if len(p.Actions) != 0 {
 		t.Fatalf("aefin offers no write action, got %v", p.Actions)
@@ -245,44 +231,44 @@ func TestAssistantReadsOnlyWithTheCallersRights(t *testing.T) {
 	}
 }
 
-// TestAssistantEndToEnd drives the demo model over the real server: the
-// affordability answer reads the reports and states its assumptions, a
-// dashboard is proposed, applied and evaluated, a preference is applied
-// and undone, and an alert rule fires when a statement is imported.
+// TestAssistantEndToEnd drives the owner's Claude over the real /mcp: it
+// reads the reports, gets aefin's prompts, and its proposals of a
+// dashboard, a preference and an alert rule are applied in the UI's API;
+// the dashboard is evaluated, the preference undone and the alert fires
+// when a statement is imported.
 func TestAssistantEndToEnd(t *testing.T) {
-	w := newFinWorld(t, true)
+	w := newFinWorld(t)
 	w.importWise(t)
+	cs := w.claude(t)
+	ctx := context.Background()
 
-	evs := w.ask(t, "Can we afford one more engineer at $8k a month from March?")
-	var tools []string
-	for _, d := range of(evs, "tool") {
-		if d["status"] == "done" {
-			tools = append(tools, d["name"].(string))
-		}
+	if res, err := cs.CallTool(ctx, &mcp.CallToolParams{Name: "fin_report", Arguments: map[string]any{"id": "runway"}}); err != nil || res.IsError {
+		t.Fatalf("the runway over MCP: %v", err)
 	}
-	if !slices.Equal(tools, []string{"fin_report", "fin_report"}) {
-		t.Fatalf("tools %v", tools)
+	pr, err := cs.GetPrompt(ctx, &mcp.GetPromptParams{Name: "afford", Arguments: map[string]string{"cost": "one more engineer at $8k a month from March"}})
+	if err != nil {
+		t.Fatal(err)
 	}
-	a := answer(evs)
-	for _, want := range []string{"8,000 USD a month", "2027-03", "](/reports/forecast12m)", "Assumptions:"} {
-		if !strings.Contains(a, want) {
-			t.Fatalf("the answer lacks %q:\n%s", want, a)
-		}
-	}
-	if len(of(evs, "done")) != 1 {
-		t.Fatalf("no done event: %v", evs)
+	if text := pr.Messages[0].Content.(*mcp.TextContent).Text; !strings.Contains(text, "one more engineer") || !strings.Contains(text, "fin_report runway and forecast12m") {
+		t.Fatalf("the afford prompt: %s", text)
 	}
 
 	// A dashboard: proposed, applied, evaluated.
-	evs = w.ask(t, "Make me a dashboard of cash and runway")
-	props := of(evs, "proposal")
-	if len(props) != 1 || props[0]["kind"] != "dashboard" {
-		t.Fatalf("proposals %v", props)
+	kpi := func(id, title, kpi string) map[string]any {
+		return map[string]any{"id": id, "kind": "kpi", "title": title, "source": map[string]any{"tool": "fin_report", "args": map[string]any{"id": "runway"}, "path": "kpis"}, "filters": []map[string]any{{"field": "id", "op": "eq", "value": kpi}}, "agg": "sum", "field": "value", "format": "money", "link": "/reports/runway"}
 	}
-	conv := of(evs, "conversation")[0]["id"].(string)
-	base := "/api/assistant/conversations/" + conv + "/proposals/" + props[0]["id"].(string)
-	w.json(t, "POST", base+"/apply", nil, 200)
-	w.json(t, "POST", base+"/apply", nil, 409)
+	id := propose(t, cs, "assistant_propose_dashboard", map[string]any{"dashboard": map[string]any{
+		"id": "cash-and-runway", "name": "Cash and runway", "pinned": true,
+		"widgets": []map[string]any{
+			kpi("cash", "Cash", "cash"), kpi("burn", "Average net burn", "net_burn_avg"), kpi("runway", "Runway, months", "runway"),
+			{"id": "forecast", "kind": "chart", "title": "Closing cash, next 12 months", "size": "l", "chart": "line", "source": map[string]any{"tool": "fin_report", "args": map[string]any{"id": "forecast12m"}, "path": "series.0.points"}, "x": "x", "field": "y", "format": "money", "link": "/reports/forecast12m"},
+		},
+	}, "reason": "You open Burn and runway and the 12-month forecast every Monday."})
+	if sp := w.json(t, "GET", "/api/assistant/space", nil, 200); len(sp["dashboards"].([]any)) != 0 {
+		t.Fatal("a proposal changed the space before Apply")
+	}
+	w.json(t, "POST", "/api/assistant/proposals/"+id+"/apply", nil, 200)
+	w.json(t, "POST", "/api/assistant/proposals/"+id+"/apply", nil, 409)
 	data := w.json(t, "GET", "/api/assistant/dashboards/cash-and-runway/data", nil, 200)
 	widgets := data["widgets"].([]any)
 	if len(widgets) != 4 {
@@ -303,13 +289,8 @@ func TestAssistantEndToEnd(t *testing.T) {
 	}
 
 	// A preference: applied, then undone.
-	evs = w.ask(t, "Show only unconfirmed lines in Transactions by default")
-	props = of(evs, "proposal")
-	if len(props) != 1 {
-		t.Fatalf("no proposal: %v", evs)
-	}
-	conv = of(evs, "conversation")[0]["id"].(string)
-	out := w.json(t, "POST", "/api/assistant/conversations/"+conv+"/proposals/"+props[0]["id"].(string)+"/apply", nil, 200)
+	id = propose(t, cs, "assistant_propose_prefs", map[string]any{"summary": "Show unconfirmed lines in Transactions by default", "patch": map[string]any{"screens": map[string]any{"txns": map[string]any{"filters": map[string]any{"status": "unconfirmed"}}}}})
+	out := w.json(t, "POST", "/api/assistant/proposals/"+id+"/apply", nil, 200)
 	change := out["change"].(map[string]any)["id"].(string)
 	space := w.json(t, "GET", "/api/assistant/space", nil, 200)
 	if got := fmt.Sprint(space["prefs"]); !strings.Contains(got, "unconfirmed") {
@@ -322,10 +303,11 @@ func TestAssistantEndToEnd(t *testing.T) {
 	}
 
 	// An alert rule, then a statement with money in: the alert arrives.
-	evs = w.ask(t, "Tell me when a statement brings more than $20k in")
-	props = of(evs, "proposal")
-	conv = of(evs, "conversation")[0]["id"].(string)
-	w.json(t, "POST", "/api/assistant/conversations/"+conv+"/proposals/"+props[0]["id"].(string)+"/apply", nil, 200)
+	id = propose(t, cs, "assistant_propose_rule", map[string]any{"rule": map[string]any{
+		"id": "big-money-in", "name": "A statement brings more than $20k in", "event": "statement.imported",
+		"conditions": []map[string]any{{"field": "money_in_usd", "op": "gt", "value": 20000}},
+	}})
+	w.json(t, "POST", "/api/assistant/proposals/"+id+"/apply", nil, 200)
 	w.importBig(t)
 	deadline := time.Now().Add(5 * time.Second)
 	for {
