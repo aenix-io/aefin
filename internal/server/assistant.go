@@ -16,26 +16,19 @@ import (
 	"github.com/aenix-io/aefin/internal/service"
 )
 
-// AssistantConfig wires the personal assistant: the model (nil when no
-// key is configured), the users' spaces and the conversations' folder.
+// AssistantConfig wires the personal assistant: the users' spaces and the
+// folder of their proposals and alerts. The assistant itself is each
+// user's own Claude on /mcp.
 type AssistantConfig struct {
-	Model   assistant.Model
-	ModelID string
-	Spaces  assistant.Spaces
-	Dir     string
+	Spaces assistant.Spaces
+	Dir    string
 }
 
-// assistantReadTools are the MCP tools the assistant may call. Uploads,
-// proposals of categories and invoices are left out: the assistant reads,
-// and the owner imports, confirms and closes in the browser.
-var assistantReadTools = []assistant.ReadTool{
-	{Name: "fin_meta", Label: "Reading the entities, accounts and categories"},
-	{Name: "fin_review_queue", Label: "Reading the review queue"},
-	{Name: "fin_find_txns", Label: "Searching the transactions"},
-	{Name: "fin_find_counterparty", Label: "Searching the counterparties"},
-	{Name: "fin_report", Label: "Reading a report"},
-	{Name: "fin_investor_update", Label: "Drafting the investor update"},
-	{Name: "fin_close_status", Label: "Checking the month close"},
+// assistantReadTools are the MCP tools a widget may read. Uploads,
+// proposals of categories and invoices are left out: widgets only read.
+var assistantReadTools = []string{
+	"fin_meta", "fin_review_queue", "fin_find_txns", "fin_find_counterparty",
+	"fin_report", "fin_investor_update", "fin_close_status",
 }
 
 const assistantAbout = `aefin is the finance portal of Ænix's legal entities: bank, card and wallet statements become transactions (lines) that are categorised, paired and confirmed; invoices, contracts and recurring items feed the forecasts; months are closed per entity.
@@ -54,15 +47,27 @@ Links inside aefin (use them for every number):
 - a line: /txns/<line id>; lines by a filter: /txns?entity=<id>&account=<id>&month=YYYY-MM&category=<id>&status=unconfirmed; a KPI's drill is a query string for /txns?
 - an invoice: /invoices/<invoice id>; the review queue: /review; the budget: /plan; the month close: /close/<entity id>/<YYYY-MM>; setup: /setup/<section>
 
-Salaries per person are visible only to administrators: the reports hide them from everyone else, and the assistant must not try to work them out from other figures. The assistant cannot import, confirm categories or close months; it explains how to do that in the interface.`
+Salaries per person are visible only to administrators: the reports hide them from everyone else, and you must not try to work them out from other figures. Over MCP nobody imports a statement, confirms categories or closes a month: explain how to do that in the interface.`
 
-var assistantSuggestions = []string{
-	"Can we afford one more engineer at $8k a month from March?",
-	"What is our runway at the current burn?",
-	"What is waiting for review this month?",
-	"Make me a dashboard of cash and runway",
-	"Tell me when a statement brings more than $20k in",
-	"Show only unconfirmed lines in Transactions by default",
+// assistantPrompts are aefin's own prompt templates for the user's Claude.
+var assistantPrompts = []assistant.Prompt{
+	{
+		Name: "afford", Title: "Can we afford it?",
+		Description: "Your Claude checks whether the company can afford a new cost against the runway and the 12-month cash forecast.",
+		Args:        []assistant.PromptArg{{Name: "cost", Description: "the cost and its start, e.g. one more engineer at $8k a month from March", Required: true}},
+		Text: func(_ assistant.Caller, args map[string]string) (string, error) {
+			return "Can we afford this: " + strings.TrimSpace(args["cost"]) + `?
+
+Read fin_meta, then fin_report runway and forecast12m for the group (or the entity that would pay). Add the cost to every forecast month from its start and tell me what the closing cash, the lowest cash and the runway become. List the assumptions (start month, cost per month with or without taxes and benefits, currency, paying entity, that the forecast holds the known invoices, contracts and budget) and answer with a plain yes, no or "yes, until <month>", every figure linked to its report.`, nil
+		},
+	},
+	{
+		Name: "month_close", Title: "What blocks the month close",
+		Description: "Your Claude lists what stops each entity's last month from closing and where to fix it.",
+		Text: func(_ assistant.Caller, _ map[string]string) (string, error) {
+			return `For every entity in fin_meta, read fin_close_status for the last month and fin_review_queue. List what blocks the close (unconfirmed lines, missing statements, unpaired transfers), each item linked to the screen where I fix it (/close/<entity>/<month>, /review, /txns?…), and say which entity is closest to closing. If I keep checking this by hand, propose a dashboard with assistant_propose_dashboard or an alert with assistant_propose_rule.`, nil
+		},
+	},
 }
 
 var assistantCatalog = assistant.Catalog{
@@ -104,13 +109,13 @@ var assistantCatalog = assistant.Catalog{
 
 func (s *Server) assistantProduct() assistant.Product {
 	return assistant.Product{
-		Name:        "aefin",
-		Title:       "aefin",
-		About:       assistantAbout,
-		Suggestions: assistantSuggestions,
-		Catalog:     assistantCatalog,
+		Name:    "aefin",
+		Title:   "aefin",
+		About:   assistantAbout,
+		Catalog: assistantCatalog,
+		Prompts: assistantPrompts,
 		Tools: func(ctx context.Context, c assistant.Caller) (assistant.Toolset, error) {
-			// The assistant is an MCP caller: the service refuses it what
+			// Widgets read as an MCP caller: the service refuses it what
 			// it refuses Claude over MCP (closing, confirming).
 			v := service.Visitor{Login: c.Login, Name: c.Name, View: c.Read, Edit: c.Write, Admin: c.Admin, MCP: true}
 			srv := mcp.NewServer(&mcp.Implementation{Name: "aefin", Version: "1"}, nil)
@@ -128,13 +133,19 @@ func (s *Server) assistantCaller(r *http.Request) (assistant.Caller, error) {
 	if !v.View {
 		return assistant.Caller{}, errors.New("view access required")
 	}
+	return s.callerOf(v), nil
+}
+
+// callerOf is a visitor as the assistant's caller, with the display name
+// from the access policy.
+func (s *Server) callerOf(v service.Visitor) assistant.Caller {
 	name := v.Login
 	if p, err := s.svc.AccessPolicy(); err == nil {
 		if n := p.DisplayNames()[v.Login]; n != "" {
 			name = n
 		}
 	}
-	return assistant.Caller{Login: v.Login, Name: name, Read: v.View, Write: v.Edit, Admin: v.Admin}, nil
+	return assistant.Caller{Login: v.Login, Name: name, Read: v.View, Write: v.Edit, Admin: v.Admin}
 }
 
 // canRead tells whether a user of the policy still has access, so an
@@ -161,7 +172,9 @@ func (s *Server) canRead(login string) bool {
 	return p.Resolve("github:"+strings.ToLower(login), nil, nil, s.cfg.Admins).View
 }
 
-func (s *Server) registerAssistant(mux *http.ServeMux) {
+// newAssistant builds aefin's side of the assistant: the users' spaces,
+// proposals and alerts; imported statements feed the alert rules.
+func (s *Server) newAssistant() *assistant.Assistant {
 	c := s.cfg.Assistant
 	if c.Spaces == nil {
 		c.Spaces = &assistant.MemSpaces{}
@@ -169,15 +182,17 @@ func (s *Server) registerAssistant(mux *http.ServeMux) {
 	if c.Dir == "" {
 		c.Dir = filepath.Join(os.TempDir(), "aefin-assistant")
 	}
+	mcpURL := ""
+	if s.cfg.PublicURL != "" {
+		mcpURL = strings.TrimRight(s.cfg.PublicURL, "/") + "/mcp"
+	}
 	a := assistant.New(assistant.Config{
 		Product: s.assistantProduct(),
-		Model:   c.Model,
-		ModelID: c.ModelID,
 		Spaces:  c.Spaces,
 		Files:   &assistant.Files{Dir: c.Dir},
+		MCPURL:  mcpURL,
 		Log:     s.cfg.Logger,
 	})
-	a.Register(mux, s.assistantCaller)
 	prev := s.svc.Event
 	s.svc.Event = func(e service.Event) {
 		if prev != nil {
@@ -188,4 +203,5 @@ func (s *Server) registerAssistant(mux *http.ServeMux) {
 		// is told too.
 		go a.Notify(assistant.Occurrence{Event: e.Kind, Title: e.Title, Link: e.Link, Fields: e.Fields, Actor: e.Actor, Self: true}, s.canRead)
 	}
+	return a
 }

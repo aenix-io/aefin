@@ -57,8 +57,6 @@ Environment (secrets are read from the environment only):
   AEFIN_PRODUCTS           sibling products in the sidebar, a JSON list of {"id","label","icon","url","access"}
   AEFIN_CORS_ORIGINS       origins whose browser UI may read GET /api/access, comma-separated
   AEFIN_OPS_TOKEN          the backup job's bearer token for POST /hooks/backup (optional)
-  ANTHROPIC_API_KEY        the Claude API key of the personal assistant (optional; without it the assistant says it is not connected)
-  AEFIN_ASSISTANT_MODEL    the assistant's model (default claude-fable-5-2); AEFIN_ASSISTANT_EFFORT its effort (default high)
 `
 
 func run(args []string, env func(string) string, stderr io.Writer) error {
@@ -88,7 +86,6 @@ func serve(args []string, env func(string) string, stderr io.Writer) error {
 	dataDir := fs.String("data-dir", envOr(env, "AEFIN_DATA_DIR", "./data"), "where the clone, sessions and files live")
 	filesDir := fs.String("files-dir", env("AEFIN_FILES_DIR"), "the uploaded files' store (default <data-dir>/files)")
 	devLogin := fs.String("dev-login", "", "sign every visitor in as this user with all rights (loopback only)")
-	devAssistant := fs.Bool("dev-assistant-fake", false, "answer the assistant with a scripted model over the real tools (loopback only)")
 	committer := fs.String("committer", envOr(env, "AEFIN_COMMITTER", "aefin <aefin@aenix.io>"), "the commits' committer, \"Name <email>\"")
 	authorEmail := fs.String("author-email", envOr(env, "AEFIN_AUTHOR_EMAIL", "{login}@aefin"), "a commit's author address; {login} is the actor")
 	if err := fs.Parse(args); err != nil {
@@ -100,7 +97,7 @@ func serve(args []string, env func(string) string, stderr io.Writer) error {
 	if *repo == "" {
 		return errors.New("--repo (AEFIN_REPO) is required")
 	}
-	if (*devLogin != "" || *devAssistant) && !server.IsLoopback(*listen) {
+	if *devLogin != "" && !server.IsLoopback(*listen) {
 		return server.ErrNotLoopback
 	}
 	if *filesDir == "" {
@@ -156,7 +153,7 @@ func serve(args []string, env func(string) string, stderr io.Writer) error {
 		OIDCName: env("AEFIN_OIDC_NAME"), OIDCHostedDomain: env("AEFIN_OIDC_HOSTED_DOMAIN"),
 		Admins: split(env("AEFIN_ADMINS")), DevLogin: *devLogin, PublicURL: env("AEFIN_PUBLIC_URL"),
 		Products: products, CORSOrigins: split(env("AEFIN_CORS_ORIGINS")), OpsToken: env("AEFIN_OPS_TOKEN"),
-		Assistant: assistantConfig(env, *devAssistant, st, *filesDir),
+		Assistant: assistantConfig(st, *filesDir),
 		UI:        ui, Logger: log,
 	}, svc)
 
@@ -208,13 +205,8 @@ func split(s string) []string {
 	return out
 }
 
-// assistantConfig is the assistant's model (the scripted one for a local
-// demo, Claude when ANTHROPIC_API_KEY is set, none otherwise), the users'
-// spaces in the data repository and the conversations under the files.
-func assistantConfig(env func(string) string, fake bool, st *store.Store, filesDir string) server.AssistantConfig {
-	model, id := assistant.FromEnv(env, "AEFIN")
-	if fake {
-		model, id = server.DemoAssistant(), "demo"
-	}
-	return server.AssistantConfig{Model: model, ModelID: id, Spaces: &assistant.GitSpaces{DB: st.DB()}, Dir: filepath.Join(filesDir, "assistant")}
+// assistantConfig is where the assistant keeps the users' spaces (the data
+// repository) and their proposals and alerts (under the files).
+func assistantConfig(st *store.Store, filesDir string) server.AssistantConfig {
+	return server.AssistantConfig{Spaces: &assistant.GitSpaces{DB: st.DB()}, Dir: filepath.Join(filesDir, "assistant")}
 }
