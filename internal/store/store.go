@@ -200,7 +200,7 @@ func (s *Store) load(repo *gitstore.Repo) error {
 		if err != nil {
 			return err
 		}
-		err = tree.Files().ForEach(func(f *object.File) error {
+		err = gitdb.WalkFiles(tree, func(f *object.File) error {
 			if !strings.HasSuffix(f.Name, ".yaml") {
 				return nil
 			}
