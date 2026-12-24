@@ -12,7 +12,7 @@ const json = (status: number, body: unknown) => new Response(body === undefined 
 const GET: [RegExp, Handler][] = [
   [/^\/api\/access$/, () => F.ACCESS],
   [/^\/api\/meta$/, () => F.META],
-  [/^\/api\/status$/, () => ({ sync: "ok", head: "fixture", broken_files: [], last_backup: "" })],
+  [/^\/api\/status$/, () => ({ sync: "ok", head: "fixture", broken_files: [], last_backup: "", repository: { state: "ok", problems: [], checked_at: "" } })],
   [/^\/api\/search$/, (_m, _b, q) => {
     const s = (q.get("q") ?? "").toLowerCase();
     return { txns: F.TXNS.filter((t) => (t.counterparty ?? "").toLowerCase().includes(s)).slice(0, 5), counterparties: F.COUNTERPARTIES.filter((c) => c.name.toLowerCase().includes(s)), invoices: [] };

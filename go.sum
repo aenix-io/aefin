@@ -7,8 +7,8 @@ github.com/ProtonMail/go-crypto v1.1.6 h1:ZcV+Ropw6Qn0AX9brlQLAUXfqLBc7Bl+f/DmNx
 github.com/ProtonMail/go-crypto v1.1.6/go.mod h1:rA3QumHc/FZ8pAHreoekgiAbzpNsfQAosU5td4SnOrE=
 github.com/aenix-io/aeman v0.55.9 h1:ChJLyDL1f5pND5UW4adq84eXZLP7dds120ZPTnsb9zY=
 github.com/aenix-io/aeman v0.55.9/go.mod h1:TtzhW90+jFuUHtCn5ot428n96C33fyWeRXr0u4S6QJE=
-github.com/aenix-io/aemarket v0.0.0-20261223152419-fda60532c4ab h1:pSPI55fyj7lCdUSbYnvO88fXpO5qwqDVgJjJxzveR/8=
-github.com/aenix-io/aemarket v0.0.0-20261223152419-fda60532c4ab/go.mod h1:EXIE3B3GprmoDeGMN7v7dACHyQiFvaLWfB/kWY59b3A=
+github.com/aenix-io/aemarket v0.0.0-20261224041723-236bf1fb3615 h1:R60NSyvk5wF4lV0x4TMxbJKDBy6auwWg9SSSmQwSNPM=
+github.com/aenix-io/aemarket v0.0.0-20261224041723-236bf1fb3615/go.mod h1:ExxFapd5n3ufvsvm9u+Xczo4JGDokQyfKAlTlQj+9Yc=
 github.com/anmitsu/go-shlex v0.0.0-20200514113438-38f4b401e2be h1:9AeTilPcZAjCFIImctFaOjnTIavg87rW78vTPkQqLI8=
 github.com/anmitsu/go-shlex v0.0.0-20200514113438-38f4b401e2be/go.mod h1:ySMOLuWl6zY27l47sB3qLNK6tF2fkHG55UZxx8oIVo4=
 github.com/armon/go-socks5 v0.0.0-20160902184237-e75332964ef5 h1:0CwZNZbxp69SHPdPJAN/hZIm0C4OItdklCFmMRWYpio=

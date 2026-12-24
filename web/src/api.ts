@@ -233,7 +233,7 @@ export const api = {
   // session and reference data
   access: () => get<AccessInfo>("/api/access"),
   meta: () => get<Meta>("/api/meta"),
-  status: () => get<{ sync: string; head: string; broken_files: string[]; last_backup: string }>("/api/status"),
+  status: () => get<{ sync: string; head: string; broken_files: string[]; last_backup: string; repository: { state: string; problems: string[]; checked_at: string } }>("/api/status"),
   search: (q: string, signal?: AbortSignal) => request<{ txns: Txn[]; counterparties: Counterparty[]; invoices: Invoice[] }>("GET", `/api/search${qs({ q })}`, undefined, { signal }),
   logout: () => request<void>("POST", "/auth/logout"),
   undo: (token: string) => post<{ undo?: string }>("/api/undo", { token }),

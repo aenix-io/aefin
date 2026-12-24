@@ -197,6 +197,11 @@ func (s *Server) healthz(w http.ResponseWriter, _ *http.Request) {
 		}
 		out["broken_files"] = files
 	}
+	if st.Repository.State != "ok" {
+		// What it is stays behind the sign-in, in /api/status.
+		out["status"] = "degraded"
+		out["repository"] = st.Repository.State
+	}
 	problem.JSON(w, http.StatusOK, out)
 }
 
@@ -205,7 +210,12 @@ func (s *Server) readyz(w http.ResponseWriter, _ *http.Request) {
 		problem.JSON(w, http.StatusServiceUnavailable, map[string]string{"status": "draining"})
 		return
 	}
-	problem.JSON(w, http.StatusOK, map[string]string{"status": "ready"})
+	out := map[string]string{"status": "ready"}
+	if st := s.svc.RepositoryStatus().State; st != "ok" {
+		// Said, not failed: this is the only instance.
+		out["repository"] = st
+	}
+	problem.JSON(w, http.StatusOK, out)
 }
 
 // backupHook records the backup job's report (bearer OpsToken).

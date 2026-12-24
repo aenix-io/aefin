@@ -4,7 +4,7 @@ go 1.27.1
 
 require (
 	github.com/aenix-io/aeman v0.55.9
-	github.com/aenix-io/aemarket v0.0.0-20261223152419-fda60532c4ab
+	github.com/aenix-io/aemarket v0.0.0-20261224041723-236bf1fb3615
 	github.com/go-git/go-git/v5 v5.19.2
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	golang.org/x/text v0.45.0
