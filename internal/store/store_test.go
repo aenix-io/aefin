@@ -13,8 +13,10 @@ import (
 	"github.com/aenix-io/aefin/pkg/fin"
 )
 
-// TestOpenRefusesDataItCannotRead: a directory of the clone whose object is
-// gone stops the start; the books must never load with a part missing.
+// TestOpenRefusesDataItCannotRead: the books must never load with a part
+// missing. A directory of the clone whose object is gone stops the start
+// while no whole copy is at hand; with the data repository there the clone
+// is repaired from it, everything is loaded and the repair is reported.
 func TestOpenRefusesDataItCannotRead(t *testing.T) {
 	git := func(dir string, args ...string) string {
 		t.Helper()
@@ -46,7 +48,20 @@ func TestOpenRefusesDataItCannotRead(t *testing.T) {
 	if err := os.Remove(filepath.Join(gitDir, "objects", tree[:2], tree[2:])); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.Rename(origin, origin+".away"); err != nil {
+		t.Fatal(err)
+	}
 	if s, err := open(); err == nil {
 		t.Fatalf("opened with %d of the files", len(s.files))
+	}
+	if err := os.Rename(origin+".away", origin); err != nil {
+		t.Fatal(err)
+	}
+	again, err := open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(again.files) != len(s.files) || again.Head() != s.Head() || again.DB().Health().Recovery == nil {
+		t.Fatalf("repaired to %d files of %d at %s, health %+v", len(again.files), len(s.files), again.Head(), again.DB().Health())
 	}
 }

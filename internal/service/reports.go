@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/aenix-io/aemarket/pkg/platform/access"
 
@@ -217,6 +218,31 @@ type Status struct {
 	BrokenFiles []store.BrokenFile `json:"broken_files"`
 	LastBackup  map[string]any     `json:"last_backup"`
 	Counts      map[string]int     `json:"counts"`
+	// Repository says what is wrong with the objects of the git
+	// repositories: a clone repaired after damage, holes in the history.
+	Repository RepositoryStatus `json:"repository"`
+}
+
+// RepositoryStatus is the state of the git repositories: "ok" or "damaged"
+// with a sentence for each problem. CheckedAt is when the whole history was
+// last read, empty before the first time since the start.
+type RepositoryStatus struct {
+	State     string   `json:"state"`
+	Problems  []string `json:"problems"`
+	CheckedAt string   `json:"checked_at"`
+}
+
+// RepositoryStatus is the state of the git repositories.
+func (s *Service) RepositoryStatus() RepositoryStatus {
+	h := s.store.DB().Health()
+	st := RepositoryStatus{State: "ok", Problems: []string{}}
+	if h.Degraded() {
+		st.State, st.Problems = "damaged", h.Problems()
+	}
+	if !h.CheckedAt.IsZero() {
+		st.CheckedAt = h.CheckedAt.UTC().Format(time.RFC3339)
+	}
+	return st
 }
 
 // StatusOf answers GET /api/status.
@@ -227,6 +253,7 @@ func (s *Service) StatusOf(lastBackup map[string]any) Status {
 	if err := s.store.Err(); err != nil {
 		st.Sync = "pending: " + err.Error()
 	}
+	st.Repository = s.RepositoryStatus()
 	return st
 }
 

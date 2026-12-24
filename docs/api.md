@@ -18,7 +18,7 @@ Everything is under `/api/`, JSON in and out, served to a signed-in visitor (the
 |---|---|
 | `GET /api/access` | `{login, name, role, can_write, can_admin, links: [{id, label, url, icon}]}`; `links` are the sibling products' sections (Dream 100, CRM, ...) for the shared sidebar, each with `access` checked by the UI |
 | `GET /api/meta` | `{settings, entities, accounts, categories, dims, templates, rules, counterparties, budgets: [{id, entity, year, name, active}], closes, version}`; everything small the screens need, cached by the UI until `version` changes |
-| `GET /api/status` | `{sync, head, broken_files, last_backup}` |
+| `GET /api/status` | `{sync, head, broken_files, last_backup, repository: {state, problems, checked_at}}`; `state` is `damaged` when the clone was repaired after damage or an object of the history cannot be read, and `problems` says what it is |
 | `GET /api/search?q=` | `{txns: Txn[≤20], counterparties: [...], invoices: [...]}` for the command palette |
 
 ## Setup (editor; entities and accounts: admin)
